@@ -1,0 +1,36 @@
+/* guided/sim-diode.css - the panel of the guided diode activity: the unit's fixed drawing colours
+   (BUILD_NOTES section 5, read by DiodeVisuals.palette()) and the panel's own controls. */
+:root {
+  --c-ink: #1f3a5f;
+  --c-char: #1e3a8a;
+  --c-wire: #0d9488;
+  --c-src: #ea580c;
+  --c-rd: #7e22ce;
+  --c-line: #dc2626;
+  --c-q: #16a34a;
+  --c-b: #6b7280;
+  --u5-color: #d97706;
+}
+.sim-panel .canvas-wrap { background: var(--card); }
+.dg-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 0 0 8px; }
+.dg-seg { display: inline-flex; border: 1.5px solid var(--ink); border-radius: 10px; overflow: hidden; flex: 1 1 auto; }
+.dg-seg button { flex: 1 1 0; font: inherit; font-size: 0.84rem; font-weight: 700; padding: 5px 8px; border: 0; border-inline-start: 1.5px solid var(--ink);
+  background: #fff; color: var(--ink); cursor: pointer; white-space: nowrap; }
+.dg-seg button:first-child { border-inline-start: 0; }
+.dg-seg button b { font-family: var(--mono); }
+.dg-seg button.on { background: var(--ink); color: #fff; }
+.dg-seg button:disabled { cursor: default; }
+.dg-seg button:disabled:not(.on) { color: var(--ink-soft); background: var(--paper-2); }
+.dg-flip { font-size: 0.84rem; padding: 5px 10px; white-space: nowrap; }
+.dg-flip.on { background: var(--coral-soft); border-color: var(--coral); color: var(--coral); }
+#dg-erow .t-box { min-width: 6.5em; justify-content: flex-end; }
+#dg-erow .sim-slider:disabled { opacity: 0.55; }
+.dg-linerow { text-align: center; margin: 2px 0 8px; }
+.dg-linerow .btn:disabled { opacity: 0.55; }
+.ro.lock .ro-v { color: var(--amber); }
+#dg-chips { margin-top: 2px; }
+@media (max-width: 620px) {
+  .dg-seg button { font-size: 0.78rem; padding: 5px 4px; }
+}
+/* the collector-branch figure is a tall narrow drawing: at full width it took a whole phone screen */
+.q-figs img[src$="collector-branch.png"] { width: auto; max-width: 100%; max-height: 300px; }

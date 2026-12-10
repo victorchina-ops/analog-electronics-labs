@@ -1,11 +1,11 @@
 /**
  * @OnlyCurrentDoc
  *
- * Guided activities (LP/HP, AC) - receives the students' work from the site and writes it to this Google Sheet.
+ * Guided activities (LP/HP, AC, diode) - receives the students' work from the site and writes it to this Google Sheet.
  * One script and one spreadsheet serve every guided activity; each activity has its own four sheets.
  *
- * Sheets of the LP/HP activity (created by setup, right to left). The AC activity has the same four,
- * with " - AC" after the name:
+ * Sheets of the LP/HP activity (created by setup, right to left). The AC activity has the same four
+ * with " - AC" after the name, and the diode activity (unit U5) with " - דיודה":
  *   הגשות        - one row per student attempt (name, phone), updated while the student works; "מצב" turns to "הוגש" at the end
  *   צעדים        - one row per finished step: the answers typed, wrong attempts, hints opened, seconds, points
  *   ניתוח שלבים  - rebuilt: per step, how the class did (first-try success, hints, time). Hardest first inside a station
@@ -26,7 +26,7 @@ const TIME_ZONE = 'Asia/Jerusalem';
 const STATION_COLS = 5;             // the site has five stations; their titles arrive with the data
 
 // Every activity the site may send, and what is added to its sheet names. Anything else is refused.
-const APPS = { 'u4-lp-hp-guided': '', 'u3-ac-guided': ' - AC' };
+const APPS = { 'u4-lp-hp-guided': '', 'u3-ac-guided': ' - AC', 'u5-diode-guided': ' - דיודה' };
 
 const HEAD = {
   'הגשות': ['עודכן', 'התחלה', 'שם', 'טלפון', 'ניסיון', 'מצב', 'ציון', 'מתוך', 'אחוז', 'שלבים שהושלמו', 'מתוך שלבים', 'רמזים', 'תשובות שגויות',

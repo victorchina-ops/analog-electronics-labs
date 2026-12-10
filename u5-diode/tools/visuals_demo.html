@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>U5 - visuals demo</title>
+<link rel="stylesheet" href="../styles.css">
+<style>
+  body { padding: 16px; }
+  .demo-bar { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-bottom: 14px; }
+  .demo-bar h1 { font-size: 1.2rem; margin: 0 0 0 12px; }
+  .demo-section { margin: 22px 0 8px; font-size: 1.05rem; color: var(--muted); }
+  .demo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 14px; }
+  .demo-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 10px; min-width: 0; }
+  .demo-card .cap { direction: ltr; text-align: left; font-family: var(--font-mono); font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+  .demo-card canvas { display: block; width: 100%; }
+  @media (max-width: 420px) { body { padding: 8px; } .demo-grid { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="demo-bar">
+  <h1>DiodeVisuals - demo</h1>
+  <button class="btn btn-sm" id="themeBtn" type="button">light / dark</button>
+  <label><input type="checkbox" id="flowChk"> flow</label>
+</div>
+<div id="root"></div>
+
+<script src="../engine.js"></script>
+<script src="../visuals.js"></script>
+<script>
+(function () {
+  'use strict';
+  const E = window.DiodeEngine, V = window.DiodeVisuals;
+  const S = function (cfg) { return E.solveSeries(cfg); };
+  const items = [];
+  function add(section, cap, draw, anim) { items.push({ section: section, cap: cap, draw: draw, anim: !!anim }); }
+
+  // ---------------- series circuit ----------------
+  const base = { E_V: 10, R_ohm: 1000, model: 'source', VD_V: 0.7 };
+  add('drawSeriesCircuit', 'symbol, values + meters (E=10V, R=1kΩ, model 2)', function (c, ph) { return V.drawSeriesCircuit(c, S(base), { flowPhase: ph }); }, true);
+  add('drawSeriesCircuit', "view:'model' - model 1 (ideal)", function (c, ph) { return V.drawSeriesCircuit(c, S(Object.assign({}, base, { model: 'ideal' })), { view: 'model', flowPhase: ph }); }, true);
+  add('drawSeriesCircuit', "view:'model' - model 2 (VD = 0.7V)", function (c, ph) { return V.drawSeriesCircuit(c, S(base), { view: 'model', flowPhase: ph }); }, true);
+  add('drawSeriesCircuit', "view:'model' - model 3 (VD0 = 0.6V, rd = 10Ω), E=1.5V R=50Ω", function (c, ph) { return V.drawSeriesCircuit(c, S({ E_V: 1.5, R_ohm: 50, model: 'sourceR', VD0_V: 0.6, rd_ohm: 10 }), { view: 'model', flowPhase: ph }); }, true);
+  add('drawSeriesCircuit', 'reverse (diodeReversed), view model, meters', function (c, ph) { return V.drawSeriesCircuit(c, S({ E_V: 12, R_ohm: 1200, model: 'source', diodeReversed: true }), { view: 'model', flowPhase: ph }); }, true);
+  add('drawSeriesCircuit', 'below threshold (E = 0.5V, model 2)', function (c, ph) { return V.drawSeriesCircuit(c, S({ E_V: 0.5, R_ohm: 100, model: 'source' }), { flowPhase: ph }); }, true);
+  add('drawSeriesCircuit', 'sourceReversed + diodeReversed (conducts, current counter-clockwise)', function (c, ph) { return V.drawSeriesCircuit(c, S({ E_V: 5, R_ohm: 1000, model: 'source', diodeReversed: true, sourceReversed: true }), { flowPhase: ph }); }, true);
+  add('drawSeriesCircuit', 'two diodes in series (nDiodes: 2)', function (c, ph) { return V.drawSeriesCircuit(c, S({ E_V: 5, R_ohm: 360, model: 'source', nDiodes: 2 }), { flowPhase: ph }); }, true);
+  add('drawSeriesCircuit', 'two diodes, view model 3', function (c, ph) { return V.drawSeriesCircuit(c, S({ E_V: 5, R_ohm: 360, model: 'sourceR', VD0_V: 0.6, rd_ohm: 10, nDiodes: 2 }), { view: 'model', flowPhase: ph }); }, true);
+  add('drawSeriesCircuit', 'LED lit (E=5V, R=150Ω, VLED=2V)', function (c, ph) { return V.drawSeriesCircuit(c, S({ E_V: 5, R_ohm: 150, model: 'source', VD_V: 2 }), { led: { color: '#ef4444', name: 'LED' }, flowPhase: ph }); }, true);
+  add('drawSeriesCircuit', 'LED off (E=1.5V < VLED=2V)', function (c, ph) { return V.drawSeriesCircuit(c, S({ E_V: 1.5, R_ohm: 150, model: 'source', VD_V: 2 }), { led: { color: '#22c55e', name: 'LED' }, flowPhase: ph }); }, true);
+  add('drawSeriesCircuit', 'symbolic (showValues:false, meters:false)', function (c, ph) { return V.drawSeriesCircuit(c, S(base), { showValues: false, meters: false, flowPhase: ph }); }, true);
+  add('drawSeriesCircuit', 'hide:{I,VD,VR} (E and R shown), highlight R', function (c, ph) { return V.drawSeriesCircuit(c, S({ E_V: 12, R_ohm: 1200, model: 'sourceR', VD0_V: 0.6, rd_ohm: 100 }), { view: 'model', hide: { I: true, VD: true, VR: true }, highlight: 'R', flowPhase: ph }); }, true);
+  add('drawSeriesCircuit', 'title + labels override', function (c, ph) { return V.drawSeriesCircuit(c, S(base), { title: 'מעגל טורי', labels: { E: 'E = ?', R: 'R = 1 kΩ', D: 'D' }, meters: false, flowPhase: ph }); }, true);
+
+  // ---------------- IV graph ----------------
+  const m3 = { model: 'sourceR', VD0_V: 0.6, rd_ohm: 10 };
+  add('drawIVGraph', 'model 3 + load line + A, B, Q projected (E=1.5V, R=50Ω)', function (c) {
+    return V.drawIVGraph(c, {
+      chars: [{ cfg: m3 }],
+      lines: [{ E_V: 1.5, R_ohm: 50, label: 'E = 1.5V, R = 50Ω' }],
+      points: [{ V_V: 0, I_mA: 30, kind: 'A', label: 'A' }, { V_V: 1.5, I_mA: 0, kind: 'B', label: 'B' }, { V_V: 0.75, I_mA: 15, kind: 'Q', label: 'Q (0.75V, 15mA)', project: true }]
+    });
+  });
+  add('drawIVGraph', 'three models, one load line (E=8V, R=100Ω)', function (c) {
+    const sols = E.solveThreeModels({ E_V: 8, R_ohm: 100, VD_V: 0.7, VD0_V: 0.6, rd_ohm: 10 });
+    return V.drawIVGraph(c, {
+      chars: [{ cfg: { model: 'ideal' }, color: 'wire', label: 'מודל 1' }, { cfg: { model: 'source', VD_V: 0.7 }, color: 'src', label: 'מודל 2' }, { cfg: m3, color: 'rd', label: 'מודל 3' }],
+      lines: [{ E_V: 8, R_ohm: 100, label: 'E = 8V, R = 100Ω' }],
+      points: sols.map(function (s) { return { V_V: s.Q.V_V, I_mA: s.Q.I_mA, kind: 'Q', label: 'Q' + s.modelNum }; })
+    });
+  });
+  add('drawIVGraph', 'two load lines (R=50Ω solid, R=100Ω dashed), two Q', function (c) {
+    const q1 = E.solveSeries(Object.assign({ E_V: 1.5, R_ohm: 50 }, m3)), q2 = E.solveSeries(Object.assign({ E_V: 1.5, R_ohm: 100 }, m3));
+    return V.drawIVGraph(c, {
+      chars: [{ cfg: m3 }],
+      lines: [{ E_V: 1.5, R_ohm: 50, label: 'R = 50Ω' }, { E_V: 1.5, R_ohm: 100, dash: true, label: 'R = 100Ω' }],
+      points: [q1, q2].map(function (s) { return { V_V: s.VD_V, I_mA: s.ID_mA, kind: 'Q', project: true, label: 'Q (' + E.cV(s.VD_V) + ', ' + E.cI(s.ID_mA) + ')' }; })
+    });
+  });
+  add('drawIVGraph', 'slope triangle + threshold', function (c) {
+    return V.drawIVGraph(c, {
+      chars: [{ cfg: m3 }],
+      slope: { V1_V: 0.7, I1_mA: 10, V2_V: 0.8, I2_mA: 20, label: 'rd = ΔVD / ΔID = 10Ω' },
+      threshold: { V_V: 0.6 }, iMax_mA: 30
+    });
+  });
+  add('drawIVGraph', 'real curve next to model 2', function (c) {
+    return V.drawIVGraph(c, { chars: [{ cfg: { model: 'source', VD_V: 0.7 }, color: 'src', dash: true, width: 2.5, label: 'מודל 2' }, { cfg: {}, real: true, label: 'דיודה אמיתית' }], iMax_mA: 30 });
+  });
+  add('drawIVGraph', 'hideTicks:true', function (c) {
+    return V.drawIVGraph(c, { chars: [{ cfg: m3 }], lines: [{ E_V: 1.5, R_ohm: 50 }], points: [{ V_V: 0.75, I_mA: 15, kind: 'Q', project: true }] }, { hideTicks: true });
+  });
+  add('drawIVGraph', 'hideTicks:{x:[1], y:[20]}', function (c) {
+    return V.drawIVGraph(c, { chars: [{ cfg: m3 }], lines: [{ E_V: 2, R_ohm: 60, label: 'E = 2V, R = 60Ω' }], points: [{ V_V: 0.8, I_mA: 20, kind: 'Q', project: true, label: 'Q' }] }, { hideTicks: { x: [1], y: [20] } });
+  });
+  add('drawIVGraph', 'a load line alone (E=6V, A=12mA)', function (c) {
+    return V.drawIVGraph(c, { lines: [{ E_V: 6, R_ohm: 500 }], points: [{ V_V: 0, I_mA: 12, kind: 'A', label: 'A (0, 12mA)' }, { V_V: 6, I_mA: 0, kind: 'B', label: 'B (6V, 0)' }] });
+  });
+  add('drawIVGraph', 'compact, LED axes', function (c) {
+    return V.drawIVGraph(c, { lines: [{ E_V: 3, R_ohm: 100 }], chars: [{ cfg: { model: 'source', VD_V: 2 } }], points: [{ V_V: 2, I_mA: 10, kind: 'Q', project: true }] }, { compact: true, xLabel: 'VLED [V]', yLabel: 'I [mA]' });
+  });
+
+  // ---------------- model inside ----------------
+  add('drawModelInside', 'model 1', function (c) { return V.drawModelInside(c, { model: 'ideal', conducting: true }); });
+  add('drawModelInside', 'model 2', function (c) { return V.drawModelInside(c, { model: 'source', VD_V: 0.7, conducting: true }); });
+  add('drawModelInside', 'model 3', function (c) { return V.drawModelInside(c, { model: 'sourceR', VD0_V: 0.6, rd_ohm: 10, conducting: true }); });
+  add('drawModelInside', 'not conducting', function (c) { return V.drawModelInside(c, { model: 'source', VD_V: 0.7, conducting: false }); });
+  add('drawModelInside', "LED, model 2 (name:'LED')", function (c) { return V.drawModelInside(c, { model: 'source', VD_V: 2, conducting: true }, { name: 'LED' }); });
+  add('drawModelInside', 'model 3, showValues:false', function (c) { return V.drawModelInside(c, { model: 'sourceR', VD0_V: 0.6, rd_ohm: 10, conducting: true }, { showValues: false }); });
+
+  // ---------------- LED branches ----------------
+  add('drawLedBranch', "output: Vo = 5V, R3 = 700Ω, VLED 2V (lit)", function (c, ph) { return V.drawLedBranch(c, { kind: 'output', V_V: 5, VLED_V: 2, R_ohm: 700, rName: 'R3' }, { flowPhase: ph }); }, true);
+  add('drawLedBranch', "output: Vo = -4V (off, reverse)", function (c, ph) { return V.drawLedBranch(c, { kind: 'output', V_V: -4, VLED_V: 2, R_ohm: 1000 }, { flowPhase: ph }); }, true);
+  add('drawLedBranch', "output, view model", function (c, ph) { return V.drawLedBranch(c, { kind: 'output', V_V: 12, VLED_V: 2, R_ohm: 1000, label: '12V' }, { view: 'model', flowPhase: ph }); }, true);
+  add('drawLedBranch', 'pair: Vo = +5V (LED2 lit)', function (c, ph) { return V.drawLedBranch(c, { kind: 'pair', Vo_V: 5, VLED_V: 2, R5_ohm: 500, R6_ohm: 300 }, { flowPhase: ph }); }, true);
+  add('drawLedBranch', 'pair: Vo = -4V (LED1 lit)', function (c, ph) { return V.drawLedBranch(c, { kind: 'pair', Vo_V: -4, VLED_V: 2, R5_ohm: 500, R6_ohm: 300 }, { flowPhase: ph }); }, true);
+  add('drawLedBranch', 'pair: Vo = +1V (both off)', function (c, ph) { return V.drawLedBranch(c, { kind: 'pair', Vo_V: 1, VLED_V: 2, R5_ohm: 500, R6_ohm: 300 }, { flowPhase: ph }); }, true);
+  add('drawLedBranch', 'switch closed (+9V, R=0.5kΩ, VS=0.2V)', function (c, ph) { return V.drawLedBranch(c, { kind: 'switch', V_V: 9, VLED_V: 2, R_ohm: 500, extraDrop_V: 0.2, switchOpen: false }, { flowPhase: ph }); }, true);
+  add('drawLedBranch', 'switch open', function (c, ph) { return V.drawLedBranch(c, { kind: 'switch', V_V: 9, VLED_V: 2, R_ohm: 500, extraDrop_V: 0.2, switchOpen: true }, { flowPhase: ph }); }, true);
+  add('drawLedBranch', 'collector (+10V, D 0.7V, RC 1kΩ, I 5mA)', function (c, ph) { return V.drawLedBranch(c, { kind: 'collector', VCC_V: 10, VD_V: 0.7, RC_ohm: 1000, I_mA: 5 }, { flowPhase: ph }); }, true);
+  add('drawLedBranch', 'collector, I = 0', function (c, ph) { return V.drawLedBranch(c, { kind: 'collector', VCC_V: 12, VD_V: 0.7, RC_ohm: 2000, I_mA: 0 }, { flowPhase: ph }); }, true);
+  add('drawLedBranch', 'loop: one LED lit (E=5V, R=160Ω)', function (c, ph) { return V.drawLedBranch(c, { kind: 'loop', V_V: 5, VLED_V: 2, R_ohm: 160, nLeds: 1 }, { flowPhase: ph, ledColor: '#3b82f6' }); }, true);
+  add('drawLedBranch', 'loop: two LEDs lit (E=9V)', function (c, ph) { return V.drawLedBranch(c, { kind: 'loop', V_V: 9, VLED_V: 2, R_ohm: 330, nLeds: 2 }, { flowPhase: ph }); }, true);
+  add('drawLedBranch', 'loop: two LEDs off (E=3V)', function (c, ph) { return V.drawLedBranch(c, { kind: 'loop', V_V: 3, VLED_V: 2, R_ohm: 330, nLeds: 2 }, { flowPhase: ph }); }, true);
+  add('drawLedBranch', 'loop, view model', function (c, ph) { return V.drawLedBranch(c, { kind: 'loop', V_V: 5, VLED_V: 2, R_ohm: 150, nLeds: 1 }, { flowPhase: ph, view: 'model' }); }, true);
+
+  // ---------------- zener ----------------
+  add('drawZenerCircuit', 'regulating (E=15V, R=120Ω, RL=450Ω, VZ=9V)', function (c, ph) { return V.drawZenerCircuit(c, E.solveZener({ E_V: 15, R_ohm: 120, RL_ohm: 450, VZ_V: 9 }), { flowPhase: ph }); }, true);
+  add('drawZenerCircuit', 'not regulating (RL=100Ω)', function (c, ph) { return V.drawZenerCircuit(c, E.solveZener({ E_V: 15, R_ohm: 120, RL_ohm: 100, VZ_V: 9 }), { flowPhase: ph }); }, true);
+  add('drawZenerCircuit', 'load disconnected (RL = ∞)', function (c, ph) { return V.drawZenerCircuit(c, E.solveZener({ E_V: 15, R_ohm: 120, RL_ohm: Infinity, VZ_V: 9 }), { flowPhase: ph }); }, true);
+  add('drawZenerCharacteristic', 'VZ = 5V, IZmax = 1.5A', function (c) { return V.drawZenerCharacteristic(c, { VZ_V: 5, IZmax_mA: 1500 }); });
+  add('drawZenerCharacteristic', 'VZ = 9V, no IZmax', function (c) { return V.drawZenerCharacteristic(c, { VZ_V: 9 }); });
+  add('drawZenerCharacteristic', 'operating point, regulating (E=15V, R=120Ω, RL=450Ω, VZ=9V, IZmax=80mA)', function (c) { const z = E.solveZener({ E_V: 15, R_ohm: 120, RL_ohm: 450, VZ_V: 9, IZmax_mA: 80 }); return V.drawZenerCharacteristic(c, { VZ_V: 9, IZmax_mA: 80, IZ_mA: z.IZ_mA, regulating: z.regulating }); });
+  add('drawZenerCharacteristic', 'operating point, not regulating (RL=100Ω)', function (c) { const z = E.solveZener({ E_V: 15, R_ohm: 120, RL_ohm: 100, VZ_V: 9, IZmax_mA: 80 }); return V.drawZenerCharacteristic(c, { VZ_V: 9, IZmax_mA: 80, IZ_mA: z.IZ_mA, regulating: z.regulating, Vo_V: z.Vo_V }); });
+  add('drawZenerCharacteristic', 'operating point, no IZmax, hide.IZ', function (c) { const z = E.solveZener({ E_V: 15, R_ohm: 120, RL_ohm: Infinity, VZ_V: 9 }); return V.drawZenerCharacteristic(c, { VZ_V: 9, IZ_mA: z.IZ_mA, regulating: z.regulating }, { hide: { IZ: true } }); });
+
+  // ---------------- build ----------------
+  const root = document.getElementById('root');
+  let grid = null, last = null;
+  items.forEach(function (it) {
+    if (it.section !== last) {
+      const h = document.createElement('h2'); h.className = 'demo-section'; h.textContent = it.section; h.dir = 'ltr'; h.style.textAlign = 'left'; root.appendChild(h);
+      grid = document.createElement('div'); grid.className = 'demo-grid'; grid.dir = 'ltr'; root.appendChild(grid);
+      last = it.section;
+    }
+    const card = document.createElement('div'); card.className = 'demo-card';
+    const cap = document.createElement('div'); cap.className = 'cap'; cap.textContent = it.cap;
+    const cv = document.createElement('canvas');
+    card.appendChild(cap); card.appendChild(cv); grid.appendChild(card);
+    it.canvas = cv;
+  });
+
+  let phase;
+  function drawAll(onlyAnim) {
+    items.forEach(function (it) { if (!onlyAnim || it.anim) it.result = it.draw(it.canvas, phase); });
+  }
+  drawAll(false);
+  window.__demoItems = items;
+  window.__redraw = function () { drawAll(false); };
+
+  document.getElementById('themeBtn').addEventListener('click', function () {
+    const r = document.documentElement;
+    r.dataset.theme = r.dataset.theme === 'dark' ? 'light' : 'dark';
+    drawAll(false);
+  });
+  let t0 = null, raf = null;
+  function tick(t) {
+    if (t0 === null) t0 = t;
+    phase = ((t - t0) / 2400) % 1;
+    drawAll(true);
+    raf = requestAnimationFrame(tick);
+  }
+  document.getElementById('flowChk').addEventListener('change', function (e) {
+    if (e.target.checked) { t0 = null; raf = requestAnimationFrame(tick); }
+    else { cancelAnimationFrame(raf); phase = undefined; drawAll(true); }
+  });
+  let rt = null;
+  window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(function () { drawAll(false); }, 120); });
+})();
+</script>
+</body>
+</html>

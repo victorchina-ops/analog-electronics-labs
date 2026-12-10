@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>מעבדת הדיודה - שלושת המודלים, נקודת עבודה ו-LED (יחידה U5)</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='9' fill='%23d97706'/%3E%3Cg fill='none' stroke='%23fff' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 20H13M13 10V30L27 20Z M27 10V30 M27 20H36'/%3E%3C/g%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="learn.css">
+  <link rel="stylesheet" href="lab.css">
+  <link rel="stylesheet" href="workshop.css">
+  <script defer src="engine.js"></script>
+  <script defer src="visuals.js"></script>
+  <script defer src="content.js"></script>
+  <script defer src="exercises.js"></script>
+  <script defer src="app.js"></script>
+  <script defer src="learn.js"></script>
+  <script defer src="lab.js"></script>
+  <script defer src="workshop.js"></script>
+</head>
+<body class="u5">
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand" id="brand-home-trigger" role="button" tabindex="0" title="חזרה למסך הראשי">
+        <div class="brand-icon u5-brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 40 40" width="30" height="30">
+            <line x1="3" y1="20" x2="13" y2="20" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/>
+            <path d="M13 10 L13 30 L27 20 Z" fill="none" stroke="#fff" stroke-width="2.6" stroke-linejoin="round"/>
+            <line x1="27" y1="10" x2="27" y2="30" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/>
+            <line x1="27" y1="20" x2="37" y2="20" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">מעבדת הדיודה - שלושת המודלים, נקודת עבודה ו-<bdi dir="ltr" class="ltr-term">LED</bdi></h1>
+          <p class="brand-sub">יחידה <bdi dir="ltr" class="ltr-term">U5</bdi> · אלקטרוניקה תקבילית כיתה י"א · שאלון <bdi dir="ltr" class="ltr-term">815381</bdi></p>
+        </div>
+      </div>
+
+      <nav class="main-nav" aria-label="ניווט ראשי">
+        <button class="nav-btn home-nav-btn active" data-tab="home" title="מסך בחירת הפרקים הראשי">🏠 ראשי</button>
+        <button class="nav-btn" data-tab="learn"><span class="nav-num" dir="ltr">1</span> 📚 <span class="lbl-long">לומדים את היחידה</span><span class="lbl-short">לומדים</span></button>
+        <button class="nav-btn" data-tab="lab"><span class="nav-num" dir="ltr">2</span> 🔬 <span class="lbl-long">מעבדת חקר וסימולציה</span><span class="lbl-short">מעבדה</span></button>
+        <button class="nav-btn" data-tab="workshop"><span class="nav-num" dir="ltr">3</span> ✍️ <span class="lbl-long">סדנת תרגול ואימות</span><span class="lbl-short">תרגול</span></button>
+      </nav>
+
+      <div class="header-actions">
+        <a class="btn" href="../" style="text-decoration:none;">📚 <span class="lbl-long">כל היחידות</span><span class="lbl-short">יחידות</span></a>
+        <button id="btn-open-formulas" class="btn">📄 <span class="lbl-long">דף נוסחאות ומחשבונים</span><span class="lbl-short">נוסחאות</span></button>
+        <button id="btn-toggle-theme" class="btn" title="החלף בין מצב כיתה בהיר למצב כהה">🌙 מצב כהה</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-container">
+    <!-- ================================================================
+         HOME: three entry cards
+         ================================================================ -->
+    <section id="tab-home" class="tab-panel active">
+      <div class="home-hero">
+        <span class="mod-badge"><span class="led-dot lp"></span>יחידה <bdi dir="ltr" class="ltr-term">U5</bdi> · לומדים, מנסים, מתרגלים</span>
+        <h2>הדיודה: מה יש בתוכה, ואיפה המעגל מתייצב</h2>
+        <p>שלושה חלקים, לפי הסדר: לומדים את היחידה תחנה אחרי תחנה, מנסים הכול במעבדה החיה, ואז מתרגלים עם בדיקה מיידית. אפשר לעבור ביניהם בכל רגע מהסרגל העליון.</p>
+      </div>
+
+      <div class="home-cards-grid">
+        <!-- 1: learn -->
+        <div class="home-card card-intro" data-launch-tab="learn" role="button" tabindex="0">
+          <div class="home-card-top">
+            <span class="home-step-pill" dir="ltr">01 · LEARN</span>
+            <span id="home-badge-learn" class="badge badge-lp">8 תחנות לימוד</span>
+          </div>
+          <div class="home-preview-box">
+            <svg class="home-preview-svg" viewBox="0 0 260 76" aria-hidden="true">
+              <!-- three "inside the diode" boxes: wire, source, source + resistor -->
+              <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="10" y="16" width="70" height="44" rx="6" stroke="var(--border-strong)" stroke-dasharray="4 3" stroke-width="1.2"/>
+                <line x1="4" y1="38" x2="86" y2="38" stroke="var(--c-wire)" stroke-width="2.6"/>
+                <rect x="95" y="16" width="70" height="44" rx="6" stroke="var(--border-strong)" stroke-dasharray="4 3" stroke-width="1.2"/>
+                <line x1="89" y1="38" x2="124" y2="38" stroke="var(--c-src)" stroke-width="2.2"/>
+                <line x1="124" y1="26" x2="124" y2="50" stroke="var(--c-src)" stroke-width="2.2"/>
+                <line x1="131" y1="31" x2="131" y2="45" stroke="var(--c-src)" stroke-width="3.2"/>
+                <line x1="131" y1="38" x2="171" y2="38" stroke="var(--c-src)" stroke-width="2.2"/>
+                <rect x="180" y="16" width="70" height="44" rx="6" stroke="var(--border-strong)" stroke-dasharray="4 3" stroke-width="1.2"/>
+                <line x1="174" y1="38" x2="194" y2="38" stroke="var(--c-src)" stroke-width="2.2"/>
+                <line x1="194" y1="26" x2="194" y2="50" stroke="var(--c-src)" stroke-width="2.2"/>
+                <line x1="200" y1="31" x2="200" y2="45" stroke="var(--c-src)" stroke-width="3.2"/>
+                <path d="M200 38 H208 l3 -7 l6 14 l6 -14 l6 14 l3 -7 H256" stroke="var(--c-rd)" stroke-width="2.2"/>
+              </g>
+              <text x="45" y="12" text-anchor="middle" fill="var(--c-wire)" font-size="10" font-family="var(--font-mono)" font-weight="700" direction="ltr">1</text>
+              <text x="130" y="12" text-anchor="middle" fill="var(--c-src)" font-size="10" font-family="var(--font-mono)" font-weight="700" direction="ltr">2</text>
+              <text x="215" y="12" text-anchor="middle" fill="var(--c-rd)" font-size="10" font-family="var(--font-mono)" font-weight="700" direction="ltr">3</text>
+              <text x="45" y="72" text-anchor="middle" fill="var(--c-wire)" font-size="9.5" font-family="var(--font-mono)" font-weight="700" direction="ltr">VD = 0</text>
+              <text x="130" y="72" text-anchor="middle" fill="var(--c-src)" font-size="9.5" font-family="var(--font-mono)" font-weight="700" direction="ltr">VD = 0.7V</text>
+              <text x="215" y="72" text-anchor="middle" fill="var(--c-rd)" font-size="9.5" font-family="var(--font-mono)" font-weight="700" direction="ltr">VD0 + ID·rd</text>
+            </svg>
+          </div>
+          <h3>📚 לומדים את היחידה</h3>
+          <p>מה זו דיודה, מה יש בתוכה בכל אחד משלושת המודלים, איך בונים קו עבודה ומוצאים נקודת עבודה, נורית <bdi dir="ltr" class="ltr-term">LED</bdi> כפי שהיא מופיעה בבגרות, ותוספת רשות על מייצב זנר.</p>
+          <div class="home-chips">
+            <button type="button" class="home-chip" data-home-go="learn" data-station="s1">רכיב חד-כיווני</button>
+            <button type="button" class="home-chip" data-home-go="learn" data-station="s2">שלושת המודלים</button>
+            <button type="button" class="home-chip" data-home-go="learn" data-station="s4">קו העבודה</button>
+            <button type="button" class="home-chip" data-home-go="learn" data-station="s5">נקודת העבודה</button>
+            <button type="button" class="home-chip" data-home-go="learn" data-station="s6">נורית <bdi dir="ltr" class="ltr-term">LED</bdi></button>
+            <button type="button" class="home-chip" data-home-go="learn" data-station="s8">זנר (רשות)</button>
+          </div>
+          <span class="home-cta-btn">כניסה ללימוד היחידה ←</span>
+        </div>
+
+        <!-- 2: live lab -->
+        <div class="home-card card-lab" data-launch-tab="lab" role="button" tabindex="0">
+          <div class="home-card-top">
+            <span class="home-step-pill" dir="ltr">02 · LIVE LAB</span>
+            <span class="badge badge-accent" dir="ltr">ID · VD · Q</span>
+          </div>
+          <div class="home-preview-box">
+            <svg class="home-preview-svg" viewBox="0 0 260 76" aria-hidden="true">
+              <line x1="30" y1="64" x2="246" y2="64" stroke="var(--border-strong)" stroke-width="1.2"/>
+              <line x1="30" y1="6" x2="30" y2="64" stroke="var(--border-strong)" stroke-width="1.2"/>
+              <line x1="30" y1="35" x2="246" y2="35" stroke="var(--border)" stroke-dasharray="3 3" stroke-width="1"/>
+              <line x1="138" y1="6" x2="138" y2="64" stroke="var(--border)" stroke-dasharray="3 3" stroke-width="1"/>
+              <polyline points="30,64 112,64 150,8" fill="none" stroke="var(--c-char)" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"/>
+              <line x1="30" y1="14" x2="226" y2="64" stroke="var(--c-line)" stroke-width="2.2" stroke-linecap="round"/>
+              <line x1="129" y1="39.3" x2="129" y2="64" stroke="var(--c-q)" stroke-dasharray="2 3" stroke-width="1.2"/>
+              <line x1="30" y1="39.3" x2="129" y2="39.3" stroke="var(--c-q)" stroke-dasharray="2 3" stroke-width="1.2"/>
+              <circle cx="129" cy="39.3" r="5" fill="var(--c-q)" stroke="var(--card)" stroke-width="1.6"/>
+              <circle cx="30" cy="14" r="4" fill="var(--c-wire)"/>
+              <circle cx="226" cy="64" r="4" fill="var(--c-b)"/>
+              <text x="138" y="33" fill="var(--c-q)" font-size="11" font-family="var(--font-mono)" font-weight="700" direction="ltr">Q</text>
+              <text x="37" y="12" fill="var(--c-wire)" font-size="10" font-family="var(--font-mono)" font-weight="700" direction="ltr">A</text>
+              <text x="222" y="58" fill="var(--c-b)" font-size="10" font-family="var(--font-mono)" font-weight="700" direction="ltr">B</text>
+            </svg>
+          </div>
+          <h3>🔬 מעבדת חקר וסימולציה</h3>
+          <p>מעגל חי עם מבט לתוך הדיודה: מחליפים מודל, הופכים דיודה או מקור, גוררים את קו העבודה ורואים את נקודת העבודה זזה. גם נורית <bdi dir="ltr" class="ltr-term">LED</bdi> שמאירה לפי הזרם, ומייצב זנר.</p>
+          <div class="home-chips">
+            <button type="button" class="home-chip" data-home-go="lab" data-mode="series">שלושת המודלים</button>
+            <button type="button" class="home-chip" data-home-go="lab" data-mode="series" data-model="sourceR">קו עבודה ו-<bdi dir="ltr" class="ltr-term">Q</bdi></button>
+            <button type="button" class="home-chip" data-home-go="lab" data-mode="led">נורית <bdi dir="ltr" class="ltr-term">LED</bdi></button>
+            <button type="button" class="home-chip" data-home-go="lab" data-mode="zener">מייצב זנר</button>
+          </div>
+          <span class="home-cta-btn">כניסה למעבדת החקר ←</span>
+        </div>
+
+        <!-- 3: workshop -->
+        <div class="home-card card-workshop" data-launch-tab="workshop" role="button" tabindex="0">
+          <div class="home-card-top">
+            <span class="home-step-pill" dir="ltr">03 · WORKSHOP</span>
+            <span id="home-badge-workshop" class="badge badge-done">תרגול עם בדיקה</span>
+          </div>
+          <div class="home-preview-box">
+            <svg class="home-preview-svg" viewBox="0 0 260 76" aria-hidden="true">
+              <g fill="none" stroke="var(--c-ink)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="22" cy="22" r="4"/>
+                <path d="M26 22 H52 l4 -8 l8 16 l8 -16 l8 16 l4 -8 H128 V34"/>
+                <path d="M118 34 H138 L128 50 Z"/>
+                <line x1="118" y1="50" x2="138" y2="50"/>
+                <line x1="128" y1="50" x2="128" y2="62"/>
+                <line x1="116" y1="62" x2="140" y2="62"/>
+                <line x1="121" y1="67" x2="135" y2="67"/>
+                <line x1="125" y1="72" x2="131" y2="72"/>
+              </g>
+              <g stroke="var(--c-src)" stroke-width="1.8" stroke-linecap="round" fill="none">
+                <path d="M143 38 l10 -7 M149 30 l4 1 l-1 4"/>
+                <path d="M145 46 l10 -7 M151 38 l4 1 l-1 4"/>
+              </g>
+              <text x="14" y="42" fill="var(--c-ink)" font-size="10.5" font-family="var(--font-mono)" font-weight="700" direction="ltr">Vo</text>
+              <text x="172" y="30" fill="var(--muted)" font-size="10.5" font-family="var(--font-mono)" font-weight="700" direction="ltr">I = (V - VLED) / R</text>
+              <text x="172" y="52" fill="var(--good)" font-size="11.5" font-family="var(--font-mono)" font-weight="700" direction="ltr">= 16.5 mA ✓</text>
+            </svg>
+          </div>
+          <h3>✍️ סדנת תרגול ואימות</h3>
+          <p>אימון מהיר בבחירת מודל ובשאלה "מוליכה או לא", תרגילי היחידה וסעיפי הבגרות עם בדיקה בשלבים שמזהה טעויות אופייניות, ומחולל תרגילים אקראי.</p>
+          <div class="home-chips">
+            <button type="button" class="home-chip" data-home-go="workshop" data-view="drill">🎯 אימון מהיר</button>
+            <button type="button" class="home-chip" data-home-go="workshop" data-view="curated">📋 תרגילי היחידה</button>
+            <button type="button" class="home-chip" data-home-go="workshop" data-view="random">🎲 מחולל אקראי</button>
+            <button type="button" class="home-chip" data-home-go="workshop" data-view="custom">🔍 בודק שיעורי בית</button>
+          </div>
+          <span class="home-cta-btn">כניסה לסדנת התרגול ←</span>
+        </div>
+      </div>
+
+      <div class="card u5-colour-key" aria-label="מקרא הצבעים של היחידה">
+        <strong>הצבעים קבועים בכל האתר, כמו בשיעור:</strong>
+        <span class="u5-key"><i style="background:var(--c-wire)"></i>החוט של הדיודה האידיאלית, והנקודה <bdi dir="ltr" class="ltr-term">A</bdi></span>
+        <span class="u5-key"><i style="background:var(--c-src)"></i>מקור המתח הפנימי ומתח הסף</span>
+        <span class="u5-key"><i style="background:var(--c-rd)"></i>הנגד הפנימי <bdi dir="ltr" class="ltr-term">rd</bdi></span>
+        <span class="u5-key"><i style="background:var(--c-char)"></i>האופיין של הדיודה</span>
+        <span class="u5-key"><i style="background:var(--c-line)"></i>קו העבודה, והזרם</span>
+        <span class="u5-key"><i style="background:var(--c-q)"></i>נקודת העבודה <bdi dir="ltr" class="ltr-term">Q</bdi></span>
+      </div>
+    </section>
+
+    <!-- The three tabs build themselves into these mount points (learn.js, lab.js, workshop.js) -->
+    <section id="tab-learn" class="tab-panel"><div id="learn-root"></div></section>
+    <section id="tab-lab" class="tab-panel"><div id="lab-root"></div></section>
+    <section id="tab-workshop" class="tab-panel"><div id="workshop-root"></div></section>
+  </main>
+
+  <!-- ================================================================
+       Slide-over formula sheet and small calculators
+       ================================================================ -->
+  <div id="drawer-backdrop" class="drawer-backdrop"></div>
+  <aside id="formula-drawer" class="formula-drawer" aria-label="דף נוסחאות ומחשבוני עזר">
+    <div class="drawer-head">
+      <div>
+        <h2 style="margin:0; font-size:1.1rem;">📄 דף נוסחאות - הדיודה, נקודת עבודה ו-<bdi dir="ltr" class="ltr-term">LED</bdi> (יחידה <bdi dir="ltr" class="ltr-term">U5</bdi>)</h2>
+        <p style="margin:0; font-size:0.82rem; color:var(--muted);">לפי דף הנוסחאות של היחידה, שמותר בבוחן ובמבחן · שאלון <bdi dir="ltr" class="ltr-term">815381</bdi></p>
+      </div>
+      <button id="btn-close-formulas" class="btn btn-sm">✕ סגור</button>
+    </div>
+    <div class="drawer-body">
+      <div id="formula-tables-host"></div>
+      <div class="card" style="background:var(--card-soft);">
+        <h3 style="margin-top:0; font-size:0.98rem;">מחשבוני עזר מהירים</h3>
+        <div id="aux-calc-host" class="aux-calc-grid"></div>
+      </div>
+    </div>
+  </aside>
+</body>
+</html>

@@ -1,0 +1,280 @@
+/* workshop.css - the exercise workshop tab of the U5 diode lab (classes prefixed .ws-) */
+
+.ws-header { align-items: center; }
+.ws-views .seg-btn { font-size: 0.92rem; padding: 0.5rem 0.95rem; }
+.ws-count { color: var(--muted); font-weight: 500; }
+.ws-panel[hidden], .ws-part [hidden], .ws-ex [hidden], .ws-drill-card [hidden] { display: none !important; }
+.ws-muted { color: var(--muted); }
+.ws-good { color: var(--good); }
+.ws-h3 { margin: 0 0 0.35rem; font-size: 1.05rem; font-weight: 800; }
+.ws-lead { margin: 0 0 0.75rem; color: var(--muted); font-size: 0.92rem; line-height: 1.6; }
+
+/* ---- filters and bars ---- */
+.ws-filters, .ws-gen-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 1.1rem;
+  margin-bottom: 1rem;
+  padding: 0.75rem 0.9rem;
+}
+.ws-filter-group { display: flex; align-items: center; gap: 0.45rem; flex-wrap: wrap; }
+.ws-filter-label { font-size: 0.82rem; font-weight: 700; color: var(--muted); }
+.ws-select { width: auto; min-width: 12rem; padding: 0.38rem 0.6rem; }
+.ws-seg-sm { padding: 0.2rem; }
+.ws-seg-sm .seg-btn { padding: 0.32rem 0.7rem; font-size: 0.84rem; }
+.ws-gen-note { flex: 1 1 100%; margin: 0; font-size: 0.82rem; }
+
+/* ---- curated: list + player ---- */
+.ws-cur-layout {
+  display: grid;
+  grid-template-columns: 250px minmax(0, 1fr);
+  gap: 1rem;
+  align-items: start;
+}
+.ws-list-wrap {
+  position: sticky;
+  top: 82px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+.ws-list-summary {
+  cursor: pointer;
+  padding: 0.6rem 0.8rem;
+  font-weight: 800;
+  font-size: 0.9rem;
+  border-bottom: 1px solid var(--border);
+  background: var(--card-soft);
+  list-style-position: inside;
+}
+.ws-list-count { color: var(--muted); font-weight: 500; }
+.ws-list {
+  max-height: calc(100vh - 210px);
+  overflow-y: auto;
+  padding: 0.35rem;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.ws-list-group {
+  font-size: 0.74rem;
+  font-weight: 800;
+  color: var(--u5-color, var(--accent));
+  padding: 0.45rem 0.45rem 0.2rem;
+  letter-spacing: 0.02em;
+}
+.ws-item {
+  display: grid;
+  grid-template-columns: 1.1rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.35rem;
+  width: 100%;
+  text-align: right;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--fg);
+  font-family: var(--font-sans);
+  font-size: 0.84rem;
+  line-height: 1.35;
+  padding: 0.36rem 0.45rem;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.ws-item:hover { background: var(--card-soft); border-color: var(--border); }
+.ws-item.active { background: rgba(56, 189, 248, 0.13); border-color: var(--accent); }
+.ws-item-mark { color: var(--good); font-weight: 900; text-align: center; }
+.ws-item-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ws-item.solved .ws-item-title { color: var(--muted); }
+.ws-item-meta { display: inline-flex; gap: 0.25rem; align-items: center; }
+.ws-lvl {
+  display: inline-grid;
+  place-items: center;
+  width: 1.35rem;
+  height: 1.35rem;
+  border-radius: 6px;
+  font-size: 0.74rem;
+  font-weight: 800;
+  background: var(--card-soft);
+  border: 1px solid var(--border);
+  color: var(--muted);
+}
+.ws-opt-dot { font-size: 0.68rem; color: var(--muted); border: 1px dashed var(--border-strong); border-radius: 5px; padding: 0 0.25rem; }
+.ws-empty { padding: 0.6rem; font-size: 0.86rem; }
+
+/* ---- the exercise card ---- */
+.ws-ex .ex-top { align-items: center; }
+.ws-badges { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+.ws-badge-src { background: var(--card-soft); border: 1px solid var(--border); color: var(--muted); font-weight: 600; }
+.ws-badge-topic { background: rgba(217, 119, 6, 0.1); border: 1px solid rgba(217, 119, 6, 0.35); color: var(--fg); }
+.ws-badge-opt { background: transparent; border: 1px dashed var(--border-strong); color: var(--muted); }
+
+.ws-ex-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 1rem;
+  align-items: start;
+}
+.ws-ex-grid.ws-no-fig { grid-template-columns: 1fr; }
+.ws-ex-text p { margin: 0 0 0.5rem; line-height: 1.75; font-size: 0.97rem; }
+.ws-given {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.5rem;
+  align-items: center;
+  margin-top: 0.6rem;
+  padding: 0.5rem 0.6rem;
+  border-radius: 9px;
+  background: var(--card-soft);
+  border: 1px solid var(--border);
+}
+.ws-given-title { font-weight: 800; font-size: 0.82rem; color: var(--muted); margin-left: 0.2rem; }
+.ws-given-item { white-space: nowrap; font-size: 0.9rem; }
+.ws-eq { color: var(--muted); }
+
+.ws-figs { display: flex; flex-direction: column; gap: 0.6rem; min-width: 0; }
+.ws-figs-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+.ws-fig {
+  background: var(--card-soft);
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  padding: 0.35rem;
+  min-width: 0;
+}
+.ws-fig canvas { display: block; width: 100%; }
+.ws-fig-fallback { color: var(--muted); font-size: 0.85rem; padding: 1.4rem 0.5rem; text-align: center; }
+.ws-fig-reveal { margin-top: 0.5rem; max-width: 460px; }
+
+/* progress through the parts */
+.ws-progress { display: flex; align-items: center; gap: 0.6rem; margin-top: 0.9rem; font-size: 0.82rem; color: var(--muted); }
+.ws-progress-bar { flex: 0 0 140px; height: 6px; border-radius: 99px; background: var(--card-soft); border: 1px solid var(--border); overflow: hidden; }
+.ws-progress-bar span { display: block; height: 100%; width: 0; background: var(--good); transition: width 0.25s ease; margin-right: 0; }
+
+/* the parts */
+.ws-parts { margin-top: 0.6rem; }
+.ws-part { transition: border-color 0.15s ease, box-shadow 0.15s ease; }
+.ws-part.ws-current { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.15); }
+.ws-part.ws-done { border-color: rgba(34, 197, 94, 0.45); }
+.ws-part.ws-shown { border-color: rgba(217, 119, 6, 0.5); }
+.ws-plabel {
+  display: inline-block;
+  min-width: 1.5rem;
+  padding: 0 0.35rem;
+  margin-left: 0.3rem;
+  border-radius: 6px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  color: var(--accent);
+  font-weight: 800;
+  font-size: 0.82rem;
+  text-align: center;
+}
+.ws-part .subq-prompt { line-height: 1.6; }
+.ws-unit {
+  font-family: var(--font-mono);
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--muted);
+  min-width: 2rem;
+}
+.ws-part .subq-input[readonly] { opacity: 0.95; }
+.ws-part .mc-option span:last-child { min-width: 0; }
+.ws-hints .feedback-msg { margin-top: 0.4rem; }
+.ws-sol { margin-top: 0.55rem; }
+.ws-sol-head { font-weight: 800; font-size: 0.86rem; margin-bottom: 0.35rem; color: var(--muted); }
+.ws-sol-block { margin-bottom: 0.45rem; }
+.ws-sol-title { font-size: 0.82rem; font-weight: 700; color: var(--muted); margin-bottom: 0.2rem; }
+.ws-math { text-align: left; line-height: 1.75; font-size: 0.92rem; padding: 0.45rem 0.7rem; margin: 0; white-space: normal; unicode-bidi: isolate; }
+.ws-sol-note { font-size: 0.84rem; color: var(--muted); margin-top: 0.25rem; line-height: 1.55; }
+.ws-model-answer {
+  padding: 0.55rem 0.75rem;
+  border-radius: 8px;
+  background: rgba(34, 197, 94, 0.1);
+  border-right: 3px solid var(--good);
+  line-height: 1.65;
+  font-size: 0.92rem;
+}
+.ws-answer { font-weight: 800; margin: 0.25rem 0 0.4rem; }
+.ws-actions { justify-content: flex-start; }
+.ws-actions [data-act="next"] { margin-right: auto; }
+
+/* ---- homework checker ---- */
+.ws-custom-card { margin-bottom: 1rem; }
+.ws-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 0.6rem 0.8rem;
+  margin: 0.8rem 0;
+}
+.ws-field { display: flex; flex-direction: column; gap: 0.25rem; min-width: 0; }
+.ws-field .field-label { font-size: 0.82rem; font-weight: 700; color: var(--muted); }
+.ws-field .input-combo { display: flex; gap: 0.35rem; align-items: center; }
+.ws-field .input-box { min-width: 0; flex: 1 1 auto; }
+.ws-unit-sel { width: auto; flex: 0 0 auto; }
+.ws-unit-tag { flex: 0 0 auto; }
+.ws-field-bool { justify-content: flex-end; }
+.ws-check { display: inline-flex; gap: 0.4rem; align-items: center; font-size: 0.9rem; cursor: pointer; padding: 0.45rem 0; }
+.ws-custom-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+.ws-cfb { margin-top: 0.7rem; }
+
+/* ---- drill ---- */
+.ws-drill-bar { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.75rem; align-items: flex-end; margin-bottom: 1rem; }
+.ws-drill-intro { flex: 1 1 320px; }
+.ws-drill-intro .ws-lead { margin: 0; }
+.ws-drill-controls { display: flex; flex-direction: column; gap: 0.5rem; align-items: flex-end; }
+.ws-streak { display: flex; gap: 0.4rem; align-items: center; font-size: 0.88rem; color: var(--muted); flex-wrap: wrap; }
+.ws-streak-num { font-weight: 800; color: var(--warn); font-size: 1rem; }
+.ws-sep { opacity: 0.5; }
+.ws-drill-card { max-width: none; }
+.ws-drill-kind { font-size: 0.78rem; font-weight: 800; color: var(--u5-color, var(--accent)); letter-spacing: 0.03em; margin-bottom: 0.4rem; }
+.ws-drill-text p { font-size: 1.02rem; }
+.ws-drill-q { font-weight: 700; }
+.ws-drill-steps { display: flex; flex-direction: column; gap: 0.6rem; margin-top: 0.8rem; }
+
+/* ---- side column ---- */
+.ws-side-title { margin: 0 0 0.55rem; font-size: 0.95rem; font-weight: 800; }
+.ws-shortcut strong { display: block; margin-bottom: 0.3rem; }
+.ws-short-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.25rem 0.6rem;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 0.82rem;
+  margin-bottom: 0.4rem;
+  text-align: left;
+}
+.ws-conv-title { font-size: 0.82rem; font-weight: 700; color: var(--muted); margin-bottom: 0.35rem; }
+.uconv-box .input-combo { display: flex; gap: 0.35rem; }
+.uconv-box .input-box { flex: 1 1 auto; min-width: 0; }
+.uconv-box .select-box { width: auto; }
+.uconv-result { font-family: var(--font-mono); font-size: 0.85rem; text-align: left; line-height: 1.6; }
+.ws-order { margin: 0; padding-right: 1.2rem; font-size: 0.86rem; line-height: 1.6; }
+.ws-order li { margin-bottom: 0.35rem; }
+
+/* ---- responsive ---- */
+@media (max-width: 1360px) {
+  .ws-cur-layout { grid-template-columns: 220px minmax(0, 1fr); }
+}
+@media (max-width: 1100px) {
+  .ws-cur-layout { grid-template-columns: 1fr; }
+  .ws-list-wrap { position: static; }
+  .ws-list { max-height: 50vh; }
+  .ws-ex-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 640px) {
+  .ws-views { display: grid; grid-template-columns: 1fr 1fr; width: 100%; }
+  .ws-views .seg-btn { padding: 0.45rem 0.4rem; font-size: 0.85rem; }
+  .ws-header #ws-progress-badge { width: 100%; text-align: center; }
+  .ws-filters { gap: 0.5rem; }
+  .ws-select { min-width: 0; width: 100%; }
+  .ws-filter-group { width: 100%; }
+  .exercise-card.ws-ex, .ws-drill-card { padding: 0.85rem; }
+  .ws-figs-grid { grid-template-columns: 1fr 1fr; gap: 0.35rem; }
+  .ws-progress-bar { flex-basis: 90px; }
+  .ws-drill-controls { align-items: stretch; width: 100%; }
+  .subq-controls .subq-input { width: 104px; }
+  .ws-fields { grid-template-columns: 1fr 1fr; }
+}

@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>פעילות מודרכת: הדיודה, נקודת העבודה ונורית LED</title>
+  <link rel="icon" href="guided/img/favicon.png">
+  <link rel="stylesheet" href="guided/guided.css">
+  <link rel="stylesheet" href="guided/sim-diode.css">
+  <!-- The unit's engine and drawing library (the lab's own files), then the activity. -->
+  <script defer src="engine.js"></script>
+  <script defer src="visuals.js"></script>
+  <script defer src="guided/lib.js"></script>
+  <script defer src="guided/config.js"></script>
+  <script defer src="guided/content.js"></script>
+  <!-- The side panel: the diode circuit, the I-V graph and the LED branches. -->
+  <script defer src="guided/sim-diode.js"></script>
+  <script defer src="guided/core.js"></script>
+</head>
+<body data-view="welcome">
+  <!-- Every text on this page is filled in from guided/content.js; there is nothing to edit here
+       except the script list above. -->
+  <header class="topbar">
+    <div class="topbar-in">
+      <button class="brand" data-act="home" title="לדף הפתיחה">
+        <span class="brand-mark" id="brand-mark" dir="ltr"></span>
+        <span class="brand-text" id="brand-text"></span>
+      </button>
+      <nav class="route" id="route" aria-label="התחנות"></nav>
+      <div class="topbar-end">
+        <span class="sync" id="sync"></span>
+        <span class="score" id="hdr-score"></span>
+        <button class="btn sheet-btn" id="sheet-btn" data-act="formulas"></button>
+        <span class="who" id="hdr-name"></span>
+      </div>
+    </div>
+    <div class="progress"><div class="progress-bar" id="progress-bar"></div></div>
+  </header>
+
+  <main>
+    <section id="welcome" class="view view-welcome"></section>
+
+    <section class="view view-station">
+      <div class="stage">
+        <div class="col-steps" id="steps-col"></div>
+        <aside class="sim-panel" id="sim-panel" aria-label="הסימולטור"></aside>
+      </div>
+    </section>
+
+    <section id="final" class="view view-final"></section>
+  </main>
+
+  <div class="sheet" id="sheet" role="dialog" aria-modal="true">
+    <div class="sheet-card">
+      <div class="sheet-head"><h2 id="sheet-title"></h2><button class="btn ghost" data-act="close-sheet">סגירה ✕</button></div>
+      <div id="sheet-body"></div>
+    </div>
+  </div>
+
+  <footer class="foot" id="foot"></footer>
+</body>
+</html>
