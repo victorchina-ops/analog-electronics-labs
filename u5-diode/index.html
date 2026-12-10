@@ -56,10 +56,14 @@
          HOME: three entry cards
          ================================================================ -->
     <section id="tab-home" class="tab-panel active">
-      <div class="home-hero">
-        <span class="mod-badge"><span class="led-dot lp"></span>יחידה <bdi dir="ltr" class="ltr-term">U5</bdi> · לומדים, מנסים, מתרגלים</span>
-        <h2>הדיודה: מה יש בתוכה, ואיפה המעגל מתייצב</h2>
-        <p>שלושה חלקים, לפי הסדר: לומדים את היחידה תחנה אחרי תחנה, מנסים הכול במעבדה החיה, ואז מתרגלים עם בדיקה מיידית. אפשר לעבור ביניהם בכל רגע מהסרגל העליון.</p>
+      <div class="home-hero u5-home-hero">
+        <div class="u5-hero-text">
+          <span class="mod-badge"><span class="led-dot lp"></span>יחידה <bdi dir="ltr" class="ltr-term">U5</bdi> · לומדים, מנסים, מתרגלים</span>
+          <h2>הדיודה: מה יש בתוכה, ואיפה המעגל מתייצב</h2>
+          <p>שלושה חלקים, לפי הסדר: לומדים את היחידה תחנה אחרי תחנה, מנסים הכול במעבדה החיה, ואז מתרגלים עם בדיקה מיידית. אפשר לעבור ביניהם בכל רגע מהסרגל העליון.</p>
+        </div>
+        <!-- the unit's illustration (house style); if the file is missing the card falls back to the plain centred hero -->
+        <img class="u5-hero-art" src="guided/img/hero.webp" alt="" decoding="async" onerror="this.parentNode.classList.remove('u5-home-hero'); this.remove();">
       </div>
 
       <div class="home-cards-grid">
