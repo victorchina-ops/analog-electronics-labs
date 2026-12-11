@@ -7,6 +7,8 @@ For each state it waits for the page to settle, records console errors and uncau
 checks that the tab drew something (non-empty root, canvases with ink on them), and saves a
 screenshot at desktop width; the main states are repeated at phone width and in the dark theme.
 A station illustration that has not been generated yet (guided/img/st-*.webp) is not an error.
+The page is opened as the teacher's preview (?preview=1), so the sign-in dialog does not cover it;
+sign-in, scoring and reporting have their own test: tools/smoke_track.py.
 Needs: Python with Playwright, and Chrome.
 """
 import asyncio
@@ -60,7 +62,8 @@ async def run():
             # A missing illustration (guided/img/st-*.webp) is allowed: the page drops it. Any other missing file fails.
             page.on("console", lambda m: errs.append("console: " + m.text) if m.type == "error" and "Failed to load resource" not in m.text else None)
             page.on("response", lambda r: errs.append(f"missing file: {r.url}") if r.status >= 400 and "/guided/img/" not in r.url else None)
-            await page.goto(BASE, wait_until="load")
+            # the teacher's preview: no sign-in dialog over the page, nothing is sent to the sheet
+            await page.goto(BASE + "?preview=1", wait_until="load")
             await page.wait_for_timeout(400)
             if dark:
                 await page.click("#btn-toggle-theme")

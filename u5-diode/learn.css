@@ -533,26 +533,140 @@
   .lrn-toc-chip { flex: 0 0 auto; white-space: nowrap; }
 }
 
-/* The station's illustration (house-style vignette on a small paper tile, so it also works in the dark theme). */
+/* --- the illustrations (BUILD_NOTES section 11) ----------------------------------------------
+   Light theme: the watercolour sits straight on the white card. Dark theme: on a cream paper tile.
+   Every box has a fixed aspect so nothing moves while the file loads; a missing file removes its box. */
+
+/* the station head: the drawing large, beside the number, the title, its caption and the chips */
 .lrn-head { position: relative; }
-.lrn-head.has-vignette { padding-inline-end: 9.2rem; min-height: 136px; }
-.lrn-vignette {
-  position: absolute;
-  inset-inline-end: 1.1rem;
-  top: 50%;
-  transform: translateY(-50%);
-  width: 112px;
-  height: 112px;
+.lrn-head.has-art {
+  display: grid;
+  grid-template-columns: 208px minmax(0, 1fr);
+  grid-template-areas: "art text";
+  column-gap: 1.6rem;
+  align-items: center;
+  padding-block: 1.1rem;
+}
+.lrn-head-text { grid-area: text; min-width: 0; }
+.lrn-art {
+  grid-area: art;
+  width: 208px;
+  aspect-ratio: 1 / 1;
+  justify-self: start;
+}
+.lrn-art-img {
+  display: block;
+  width: 100%;
+  height: 100%;
   object-fit: contain;
-  padding: 5px;
-  border-radius: 18px;
+}
+.lrn-art-cap {
+  margin: 0.15rem 0 0.7rem;
+  padding: 0.1rem 0.75rem 0.1rem 0;
+  border-right: 3px solid var(--u5-color);
+  font-size: 1.02rem;
+  line-height: 1.6;
+  color: var(--muted);
+}
+.lrn-nowrap { white-space: nowrap; }
+.lrn-head.has-art .lrn-title { font-size: 1.6rem; margin-top: 0.6rem; }
+
+[data-theme="dark"] .lrn-art {
   background: #fffdf8;
-  border: 1px solid var(--border);
-  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+  border-radius: 20px;
+  padding: 10px;
+  box-sizing: border-box;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
 }
+
+/* the route strip: each stop carries a small round picture */
+.lrn-stop-top { display: flex; align-items: center; gap: 0.45rem; min-width: 0; }
+.lrn-stop-meta { display: flex; flex-direction: column; align-items: flex-start; gap: 0.18rem; min-width: 0; }
+.lrn-thumb {
+  position: relative;
+  flex: 0 0 46px;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: #fffdf8;
+  border: 1.5px solid var(--border);
+  box-sizing: border-box;
+}
+.lrn-thumb-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: contain;
+  padding: 3px;
+  box-sizing: border-box;
+}
+.lrn-stop.active .lrn-thumb { border: 2px solid var(--accent); box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.16); }
+.lrn-stop.visited .lrn-thumb { border-color: var(--good); }
+.lrn-stop.visited .lrn-thumb::after {
+  content: "✓";
+  position: absolute;
+  bottom: -3px;
+  left: -3px;
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 0.66rem;
+  font-weight: 800;
+  color: #fff;
+  background: var(--good);
+  border: 2px solid var(--card);
+}
+.lrn-stop:not(.active):not(.visited) .lrn-thumb-img { opacity: 0.88; }
+.lrn-stop:hover .lrn-thumb-img { opacity: 1; }
+
+@media (max-width: 700px) {
+  .lrn-thumb { flex-basis: 40px; width: 40px; height: 40px; }
+  .lrn-stop { flex-basis: 10.2rem; }
+}
+
+/* a phone: the drawing at about 120 px beside the badges and the title; caption and chips below */
 @media (max-width: 640px) {
-  .lrn-head.has-vignette { padding-inline-end: 1.1rem; min-height: 0; }
-  .lrn-head.has-vignette .lrn-head-top,
-  .lrn-head.has-vignette .lrn-title { padding-inline-end: 84px; }
-  .lrn-vignette { width: 74px; height: 74px; top: 0.9rem; transform: none; inset-inline-end: 0.8rem; border-radius: 14px; }
+  .lrn-head.has-art {
+    grid-template-columns: 118px minmax(0, 1fr);
+    grid-template-areas:
+      "art top"
+      "art title"
+      "cap cap"
+      "opt opt"
+      "toc toc";
+    column-gap: 0.8rem;
+    align-items: start;
+    padding-block: 0.95rem;
+  }
+  .lrn-head.has-art .lrn-head-text { display: contents; }
+  .lrn-head.has-art .lrn-head-top { grid-area: top; align-self: end; }
+  .lrn-head.has-art .lrn-title { grid-area: title; font-size: 1.22rem; margin: 0.45rem 0 0; align-self: start; }
+  .lrn-head.has-art .lrn-art-cap { grid-area: cap; margin-top: 0.7rem; font-size: 0.94rem; }
+  .lrn-head.has-art .lrn-opt-note { grid-area: opt; }
+  .lrn-head.has-art .lrn-toc { grid-area: toc; min-width: 0; }
+  .lrn-art { width: 118px; }
+  [data-theme="dark"] .lrn-art { padding: 6px; border-radius: 16px; }
 }
+
+/* --- points of the graded questions ----------------------------------------------------------- */
+.lrn-pts {
+  float: left;
+  margin: 0 0.6rem 0.2rem 0;
+  font-size: 0.78rem;
+  font-weight: 800;
+  white-space: nowrap;
+  padding: 0.08rem 0.6rem;
+  border-radius: 999px;
+  border: 1px solid var(--u5-color);
+  color: var(--u5-color);
+  background: rgba(217, 119, 6, 0.1);
+}
+.lrn-pts.is-drop { border-style: dashed; }
+.lrn-pts.is-full,
+.lrn-pts.is-part { border-color: var(--good); color: var(--good); background: rgba(22, 163, 74, 0.1); }
+.lrn-pts.is-zero { border-color: var(--border-strong); color: var(--muted); background: var(--card-soft); }
+.lrn-q.is-revealed { border-color: var(--border-strong); }
+.lrn-replay { display: block; margin-top: 0.25rem; font-size: 0.84rem; color: var(--muted); font-weight: 500; }

@@ -212,9 +212,159 @@
   }
   let progress = null;
   function saveProgress() { global.DiodeApp.store.set(STORE_KEY, progress); }
-  function passedCount() { return STATIONS.filter(function (s) { return progress.passed[s.id]; }).length; }
+  function passedCount() { return STATIONS.filter(function (s) { return isPassed(s.id); }).length; }
   function reportBadge() {
     global.DiodeApp.setBadge('learn', passedCount() + ' מתוך ' + STATIONS.length + ' תחנות');
+  }
+
+  // ---------------------------------------------------------------------------------------------
+  // Scoring and recording (track.js -> window.DiodeTrack, BUILD_NOTES section 10)
+  //
+  // Every "check yourselves" question is a graded item with a stable id derived from its station and
+  // its position: learn.s3.q2 is the second question of station 3. QKINDS lists the kind of each
+  // question in order, so all items can be declared at mount without building the stations; each
+  // station's checkBlock verifies that its questions match this table. When a student is signed in,
+  // the final state of a question (and so whether a station is passed) comes from DiodeTrack.get();
+  // for a guest the tab keeps its own local progress, as before.
+  // ---------------------------------------------------------------------------------------------
+  const QKINDS = {
+    s1: ['mc', 'mc', 'num'],
+    s2: ['num', 'num', 'num', 'mc'],
+    s3: ['mc', 'mc', 'num', 'num'],
+    s4: ['num', 'num', 'mc', 'mc'],
+    s5: ['mc', 'num', 'mc', 'num'],
+    s6: ['num', 'num', 'num', 'mc'],
+    s7: ['num', 'num', 'mc', 'num'],
+    s8: ['mc', 'num', 'num']
+  };
+  const PTS = { mc: 2, num: 3 };
+  function qid(sid, n) { return 'learn.' + sid + '.q' + (n + 1); }
+  function qkinds(sid) { return QKINDS[sid] || []; }
+
+  /** The tracking module when it is really there (the placeholder file has no declare). */
+  function TR() {
+    const t = global.DiodeTrack;
+    return (t && typeof t.declare === 'function') ? t : null;
+  }
+  function tcall(fn) {
+    const t = TR();
+    if (!t || typeof t[fn] !== 'function') return null;
+    try { return t[fn].apply(t, Array.prototype.slice.call(arguments, 1)); } catch (err) { logOnce('DiodeTrack.' + fn, err); return null; }
+  }
+  function student() { const s = tcall('student'); return s && typeof s === 'object' ? s : null; }
+  function signedIn() { return !!student(); }
+  function whoKey() { const s = student(); return s ? String(s.name || '') + '|' + String(s.phone || '') : ''; }
+  /** The record of a question for a signed-in student, or null for a guest. */
+  function trec(sid, n) {
+    if (!signedIn()) return null;
+    const r = tcall('get', qid(sid, n));
+    return r && typeof r === 'object' ? r : { state: 'open', wrong: 0, hints: 0, earned: 0, pts: PTS[qkinds(sid)[n]] };
+  }
+  /** Final: it cannot earn any more (solved or revealed for a student; solved here for a guest). */
+  function qFinal(sid, n) {
+    const r = trec(sid, n);
+    if (r) return r.state === 'solved' || r.state === 'revealed';
+    return (progress.solved[sid] || []).indexOf(n) >= 0;
+  }
+  function qSolved(sid, n) {
+    const r = trec(sid, n);
+    if (r) return r.state === 'solved';
+    return (progress.solved[sid] || []).indexOf(n) >= 0;
+  }
+  function isPassed(sid) {
+    if (signedIn()) {
+      const k = qkinds(sid);
+      return k.length > 0 && k.every(function (_, n) { return qSolved(sid, n); });
+    }
+    return !!progress.passed[sid];
+  }
+
+  let declared = false, subscribed = false, lastWho = null, trackWatch = null;
+  function declareAll() {
+    if (declared || !TR()) return;
+    const items = [];
+    STATIONS.forEach(function (s, si) {
+      qkinds(s.id).forEach(function (kind, n) {
+        const it = {
+          id: qid(s.id, n), group: si < 5 ? 'learn21' : 'learn22', pts: PTS[kind], kind: kind,
+          titleHe: s.shortHe + ' - שאלה ' + (n + 1), skillHe: s.shortHe
+        };
+        if (s.optional) it.optional = true;
+        items.push(it);
+      });
+    });
+    tcall('declare', items);
+    declared = true;
+  }
+  /** After sign-in or sign-out every built station redraws its questions; route and badge always follow. */
+  function onTrackChange() {
+    if (!progress) return;
+    const w = whoKey();
+    if (w !== lastWho) {
+      lastWho = w;
+      Object.keys(built).forEach(function (id) { if (built[id].refreshChecks) built[id].refreshChecks(); });
+    }
+    Object.keys(built).forEach(function (id) { built[id].onProgress.forEach(function (fn) { fn(); }); });
+    updateRoute();
+    reportBadge();
+  }
+  function hookTrack() {
+    if (!TR()) return false;
+    declareAll();
+    if (!subscribed && typeof TR().onChange === 'function') {
+      tcall('onChange', onTrackChange);
+      subscribed = true;
+    }
+    onTrackChange();
+    return true;
+  }
+  /** track.js loads before this file; if it is late (or replaced while the page is open), look for it for a while. */
+  function watchTrack() {
+    if (hookTrack() || trackWatch) return;
+    let tries = 0;
+    trackWatch = global.setInterval(function () {
+      tries++;
+      if (hookTrack() || tries > 60) global.clearInterval(trackWatch);
+    }, 500);
+  }
+
+  /** Strips the html of an option for the record sent to the sheet. */
+  function plain(html) {
+    const d = document.createElement('div');
+    d.innerHTML = html;
+    return (d.textContent || '').replace(/\s+/g, ' ').trim();
+  }
+  function nb(n) { return '<bdi dir="ltr">' + n + '</bdi>'; }
+  /** An answer as the tracker keeps it (plain, at most 40 characters), to recognise the same answer again. */
+  function wkey(t) { return String(t).replace(/\s+/g, ' ').trim().slice(0, 40); }
+
+  // ---------------------------------------------------------------------------------------------
+  // The illustrations: one per station, a line that ties it to the station's idea
+  // ---------------------------------------------------------------------------------------------
+  const ART_CAPTIONS = {
+    s1: 'שסתום חד-כיווני: הזרם עובר רק בכיוון אחד, מהאנודה אל הקתודה.',
+    s2: 'שלוש קופסאות, שלושה מודלים: בפנים חוט, מקור מתח, או מקור מתח ונגד קטן.',
+    s3: 'גשר מורם הוא נתק: שום דבר לא עובר, וכל מתח המקור נופל על הדיודה.',
+    s4: 'קו העבודה נמתח בסרגל בין שתי נקודות: ' + T('A') + ' על ציר הזרם <span class="lrn-nowrap">ו-' + T('B') + '</span> על ציר המתח.',
+    s5: 'נקודת העבודה היא הצומת: המקום שבו קו העבודה פוגש את האופיין.',
+    s6: 'הנורית לא עובדת לבד: נגד ההגבלה קובע כמה זרם יעבור בה.',
+    s7: 'בשאלת בגרות פותרים רק את ענף הנורית: מתח המוצא או מצב המתג נתונים.',
+    s8: 'המפלס נשאר בגובה צינור הגלישה, כמה שלא יזרום פנימה: כך הזנר מחזיק את המתח <span class="lrn-nowrap">על ' + T('VZ') + '.</span>'
+  };
+  function artSrc(name) { return 'img/' + name + '.webp'; }
+  /** <img> that removes `frame` (or itself) when the file is missing, and calls onGone. */
+  function artImg(name, cls, frame, onGone) {
+    const im = document.createElement('img');
+    im.className = cls;
+    im.alt = '';
+    im.loading = 'lazy';
+    im.decoding = 'async';
+    im.width = 520;
+    im.height = 520;
+    im.addEventListener('error', function () { (frame || im).remove(); if (onGone) onGone(); });
+    im.src = artSrc(name);
+    if (frame) frame.appendChild(im);
+    return im;
   }
 
   // ---------------------------------------------------------------------------------------------
@@ -235,7 +385,7 @@
   const KIND = { explain: 'הסבר', try: 'נסו בעצמכם', worked: 'דוגמה פתורה', check: 'בדקו את עצמכם', table: 'סיכום בטבלה' };
 
   function makeS(id, section) {
-    const S = { id: id, idx: stationIndex(id), meta: STATIONS[stationIndex(id)], section: section, figs: [], qTotal: 0, onPass: [] };
+    const S = { id: id, idx: stationIndex(id), meta: STATIONS[stationIndex(id)], section: section, figs: [], qTotal: 0, onProgress: [], refreshChecks: null };
 
     S.block = function (kind, titleHtml) {
       const c = mk('section', 'card lrn-block lrn-k-' + kind);
@@ -429,37 +579,57 @@
   function checkBlock(S, qs, introHtml) {
     const card = S.block('check', 'בדקו את עצמכם');
     card.appendChild(mk('p', 'lrn-lead', introHtml || 'ענו על כל השאלות. התחנה מסומנת כעוברת כשכל התשובות נכונות.'));
-    const solved = (progress.solved[S.id] || []).slice();
+    const kinds = qkinds(S.id);
+    if (kinds.length !== qs.length || qs.some(function (q, i) { return q.type !== kinds[i]; })) {
+      logOnce('questions of ' + S.id, new Error('QKINDS.' + S.id + ' does not match the questions of the station'));
+    }
     const status = mk('div', 'lrn-check-status');
     S.qTotal = qs.length;
-    function markSolved(i) {
+    const letters = ['א', 'ב', 'ג', 'ד', 'ה'];
+    const PLAY = ' <span class="lrn-replay">הניקוד של השאלה כבר נקבע, והתשובה הזאת לא משנה אותו.</span>';
+    const runs = [];
+
+    /** A guest's correct answer is kept on this device, as before. */
+    function markLocal(i) {
+      const solved = (progress.solved[S.id] || []).slice();
       if (solved.indexOf(i) < 0) solved.push(i);
-      progress.solved[S.id] = solved.slice();
-      const all = solved.length >= qs.length;
-      if (all && !progress.passed[S.id]) {
-        progress.passed[S.id] = true;
-        saveProgress();
-        updateRoute();
-        reportBadge();
-        S.onPass.forEach(function (fn) { fn(); });
-      } else saveProgress();
+      progress.solved[S.id] = solved;
+      if (solved.length >= qs.length) progress.passed[S.id] = true;
+      saveProgress();
+    }
+    function changed() {
       renderStatus();
+      updateRoute();
+      reportBadge();
+      S.onProgress.forEach(function (fn) { fn(); });
     }
     function renderStatus() {
-      const n = solved.length;
+      let n = 0, got = 0, max = 0;
+      qs.forEach(function (q, i) {
+        if (qSolved(S.id, i)) n++;
+        const r = trec(S.id, i);
+        if (r) { got += Number(r.earned) || 0; max += PTS[q.type] || 0; }
+      });
+      const pts = signedIn() ? ' צברתם בתחנה ' + nb(got) + ' מתוך ' + nb(max) + ' נק\'.' : '';
       if (n >= qs.length) {
         status.className = 'lrn-check-status is-done';
-        status.innerHTML = '<strong>מצוין!</strong> עניתם נכון על כל ' + qs.length + ' השאלות, והתחנה מסומנת כעוברת.';
+        status.innerHTML = '<strong>מצוין!</strong> עניתם נכון על כל ' + qs.length + ' השאלות, והתחנה מסומנת כעוברת.' + pts;
       } else {
         status.className = 'lrn-check-status';
-        status.textContent = 'עניתם נכון על ' + n + ' מתוך ' + qs.length + ' שאלות.';
+        status.innerHTML = 'עניתם נכון על ' + n + ' מתוך ' + qs.length + ' שאלות.' + pts;
       }
     }
+
     const list = mk('div', 'lrn-qlist');
     card.appendChild(list);
     qs.forEach(function (q, i) {
+      const id = qid(S.id, i), pts = PTS[q.type] || 0;
       const row = mk('div', 'subq-row lrn-q');
-      row.appendChild(mk('div', 'subq-prompt', '<span class="lrn-qnum">' + (i + 1) + '</span> ' + q.promptHtml));
+      row.dataset.qid = id;
+      const pill = mk('span', 'lrn-pts');
+      const prompt = mk('div', 'subq-prompt', '<span class="lrn-qnum">' + (i + 1) + '</span> ' + q.promptHtml);
+      prompt.insertBefore(pill, prompt.firstChild);
+      row.appendChild(prompt);
       if (q.figs) {
         const grid = mk('div', 'lrn-qfigs');
         row.appendChild(grid);
@@ -470,35 +640,79 @@
         });
       }
       const fb = mk('div', 'feedback-msg');
+      const run = { lastWrong: null };
+      runs.push(run);
+
+      /** The points next to the question: its worth, what it is worth now, or what it earned. */
+      run.pill = function () {
+        const r = trec(S.id, i);
+        let cls = 'lrn-pts', html = nb(pts) + ' נק\'', tip = signedIn() ? '' : 'הניקוד נרשם למי שנכנס בשמו';
+        if (r && r.state === 'solved') {
+          const e = Number(r.earned) || 0;
+          cls += e >= pts ? ' is-full' : ' is-part';
+          html = '✓ ' + (e >= pts ? nb(pts) : nb(e) + ' מתוך ' + nb(pts)) + ' נק\'';
+        } else if (r && r.state === 'revealed') {
+          cls += ' is-zero';
+          html = nb(0) + ' מתוך ' + nb(pts) + ' נק\'';
+        } else if (r && ((Number(r.wrong) || 0) + (Number(r.hints) || 0)) > 0) {
+          cls += ' is-drop';
+          html = 'שווה עכשיו ' + nb(Math.max(1, pts - (Number(r.wrong) || 0) - (Number(r.hints) || 0))) + ' מתוך ' + nb(pts) + ' נק\'';
+        }
+        pill.className = cls;
+        pill.innerHTML = html;
+        if (tip) pill.title = tip; else pill.removeAttribute('title');
+      };
+
       if (q.type === 'mc') {
         const grid = mk('div', 'mc-options-grid lrn-mc');
-        const letters = ['א', 'ב', 'ג', 'ד', 'ה'];
+        const okIdx = q.options.map(function (o) { return !!o.ok; }).indexOf(true);
+        const expectedText = okIdx >= 0 ? letters[okIdx] + ': ' + plain(q.options[okIdx].html) : '';
         q.options.forEach(function (op, k) {
           const b = btn('mc-option', '<span class="mc-letter">' + letters[k] + '</span><span>' + op.html + '</span>', function () {
-            if (row.classList.contains('is-solved')) return;
-            grid.querySelectorAll('.mc-option').forEach(function (x) { x.classList.remove('wrong', 'selected'); });
+            const fin = qFinal(S.id, i);
+            if (fin && !signedIn()) return;                 // a guest's solved question stays as it is (as before)
+            grid.querySelectorAll('.mc-option').forEach(function (x) { x.classList.remove('wrong', 'selected', 'correct'); });
+            const ans = letters[k] + ': ' + plain(op.html);
             if (op.ok) {
               b.classList.add('correct');
-              row.classList.add('is-solved');
               fb.className = 'feedback-msg show correct';
-              fb.innerHTML = 'נכון. ' + op.whyHe;
-              markSolved(i);
+              fb.innerHTML = 'נכון. ' + op.whyHe + (fin ? PLAY : '');
+              if (!fin) {
+                tcall('solved', id, ans, expectedText);
+                if (!signedIn()) markLocal(i);
+                row.classList.add('is-solved');
+                run.pill();
+                changed();
+              }
             } else {
               b.classList.add('wrong');
               fb.className = 'feedback-msg show wrong';
-              fb.innerHTML = op.whyHe + ' נסו שוב.';
+              fb.innerHTML = op.whyHe + ' נסו שוב.' + (fin ? PLAY : '');
+              if (!fin && run.lastWrong !== wkey(ans)) {    // the same wrong answer twice in a row counts once
+                run.lastWrong = wkey(ans);
+                tcall('wrong', id, ans);
+                run.pill();
+              }
             }
           });
-          b.dataset.ok = op.ok ? '1' : '0';
           grid.appendChild(b);
         });
         row.appendChild(grid);
-        if (solved.indexOf(i) >= 0) {
+        run.answered = function () {
+          grid.querySelectorAll('.mc-option').forEach(function (x, k) {
+            x.classList.remove('wrong', 'selected');
+            x.classList.toggle('correct', !!q.options[k].ok);
+          });
           row.classList.add('is-solved');
-          q.options.forEach(function (op, k) { if (op.ok) grid.children[k].classList.add('correct'); });
           fb.className = 'feedback-msg show correct';
-          fb.innerHTML = 'נכון. ' + q.options.filter(function (o) { return o.ok; })[0].whyHe;
-        }
+          fb.innerHTML = 'נכון. ' + (okIdx >= 0 ? q.options[okIdx].whyHe : '');
+        };
+        run.open = function () {
+          grid.querySelectorAll('.mc-option').forEach(function (x) { x.classList.remove('wrong', 'selected', 'correct'); });
+          row.classList.remove('is-solved');
+          fb.className = 'feedback-msg';
+          fb.innerHTML = '';
+        };
       } else {
         const ctl = mk('div', 'subq-controls');
         const wrap = mk('span', 'subq-input-wrap');
@@ -514,6 +728,8 @@
         ctl.appendChild(bCheck);
         row.appendChild(ctl);
         const check = function () {
+          const fin = qFinal(S.id, i);
+          const typed = String(inp.value || '').trim();
           let raw = inp.value;
           if (q.acceptAbs) {
             const v = E.parseNumber(raw);
@@ -522,31 +738,69 @@
           const res = E.validateAnswer(q.expected, raw, { traps: q.traps || [], tolRel: q.tolRel, tolAbs: q.tolAbs });
           inp.classList.toggle('correct', res.status === 'correct');
           inp.classList.toggle('wrong', res.status !== 'correct');
+          const ans = typed + (q.unit ? ' ' + q.unit : '');
           if (res.status === 'correct') {
             fb.className = 'feedback-msg show correct';
-            fb.innerHTML = 'נכון: ' + L(q.resultText) + '. ' + (q.okHe || '');
+            fb.innerHTML = 'נכון: ' + L(q.resultText) + '. ' + (q.okHe || '') + (fin && signedIn() ? PLAY : '');
             row.classList.add('is-solved');
-            markSolved(i);
+            if (!fin) {
+              tcall('solved', id, ans, q.resultText);
+              if (!signedIn()) markLocal(i);
+              run.pill();
+              changed();
+            }
           } else {
             fb.className = 'feedback-msg show ' + (res.status === 'invalid' ? 'hint' : 'wrong');
-            fb.innerHTML = res.feedbackHe;
+            fb.innerHTML = res.feedbackHe + (fin && signedIn() ? PLAY : '');
+            if (!fin && res.status !== 'invalid' && run.lastWrong !== wkey(ans)) {   // an unreadable answer is not a wrong one
+              run.lastWrong = wkey(ans);
+              tcall('wrong', id, ans);
+              run.pill();
+            }
           }
         };
         bCheck.addEventListener('click', check);
         inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') check(); });
-        if (solved.indexOf(i) >= 0) {
+        run.answered = function () {
           inp.value = E.smart(q.expected);
+          inp.classList.remove('wrong');
           inp.classList.add('correct');
           row.classList.add('is-solved');
           fb.className = 'feedback-msg show correct';
           fb.innerHTML = 'נכון: ' + L(q.resultText) + '. ' + (q.okHe || '');
-        }
+        };
+        run.open = function () {
+          inp.value = '';
+          inp.classList.remove('wrong', 'correct');
+          row.classList.remove('is-solved');
+          fb.className = 'feedback-msg';
+          fb.innerHTML = '';
+        };
       }
+      /** Draws the question from its final state: the student's record, or this device for a guest. */
+      run.paint = function () {
+        // the last wrong answer of the record (after a reload or a sign-in), so repeating it does not count twice
+        const last = trec(S.id, i);
+        run.lastWrong = last && last.state === 'open' && last.wrong && last.attempts && last.attempts.length ? wkey(last.attempts[last.attempts.length - 1]) : null;
+        if (qFinal(S.id, i)) {
+          run.answered();
+          const r = trec(S.id, i);
+          if (r && r.state === 'revealed') { row.classList.remove('is-solved'); row.classList.add('is-revealed'); }
+          else row.classList.remove('is-revealed');
+        } else {
+          run.open();
+          row.classList.remove('is-revealed');
+        }
+        run.pill();
+      };
       row.appendChild(fb);
       list.appendChild(row);
+      run.paint();
     });
     card.appendChild(status);
     renderStatus();
+    S.refreshChecks = function () { runs.forEach(function (r) { r.paint(); }); renderStatus(); };
+    S.onProgress.push(function () { runs.forEach(function (r) { r.pill(); }); renderStatus(); });
     return card;
   }
 
@@ -570,12 +824,12 @@
     const reason = mk('span', 'intro-next-reason');
     ctx.appendChild(reason);
     const upd = function () {
-      reason.innerHTML = progress.passed[S.id]
+      reason.innerHTML = isPassed(S.id)
         ? 'עברתם את התחנה. ' + (i < STATIONS.length - 1 ? 'אפשר להמשיך לתחנה הבאה, או לתרגל עוד בסדנה.' : 'סיימתם את המסלול - עכשיו לתרגול.')
         : 'כדי לסמן את התחנה כעוברת, ענו נכון על כל השאלות של "בדקו את עצמכם".';
     };
     upd();
-    S.onPass.push(upd);
+    S.onProgress.push(upd);
     const act = mk('div', 'intro-flow-actions');
     if (i > 0) act.appendChild(btn('btn btn-sm', '→ התחנה הקודמת', function () { goStation(STATIONS[i - 1].id); }));
     if (i < STATIONS.length - 1) {
@@ -1934,13 +2188,21 @@
     track.setAttribute('aria-label', 'תחנות הלימוד');
     STATIONS.forEach(function (s, i) {
       const b = btn('journey-step-card lrn-stop' + (s.optional ? ' is-optional' : ''),
-        '<div class="j-step-top"><span class="j-step-num">תחנה ' + (i + 1) + '</span><span class="j-step-status"></span></div>' +
+        '<div class="lrn-stop-top"><span class="lrn-stop-meta"><span class="j-step-num">תחנה ' + (i + 1) + '</span>' +
+          '<span class="j-step-status"></span></span></div>' +
         '<div class="j-step-title">' + s.shortHe + '</div>' +
         '<div class="j-step-formula" dir="ltr">' + esc(s.formula) + '</div>' +
         (s.optional ? '<div class="lrn-opt-tag">רשות - לא בבוחן</div>' : ''),
         function () { goStation(s.id); });
       b.dataset.st = s.id;
       b.setAttribute('role', 'tab');
+      if (s.img) {                                    // the stop's picture: a small round tile
+        const th = mk('span', 'lrn-thumb');
+        th.setAttribute('aria-hidden', 'true');
+        artImg(s.img, 'lrn-thumb-img', th, function () { b.classList.remove('has-thumb'); });
+        b.classList.add('has-thumb');
+        b.querySelector('.lrn-stop-top').insertBefore(th, b.querySelector('.lrn-stop-meta'));
+      }
       track.appendChild(b);
     });
     routeEl.appendChild(track);
@@ -1953,10 +2215,10 @@
     routeEl.querySelector('.lrn-count').textContent = 'עברתם ' + n + ' מתוך ' + STATIONS.length;
     const segs = routeEl.querySelectorAll('.j-seg');
     STATIONS.forEach(function (s, i) {
-      segs[i].className = 'j-seg' + (progress.passed[s.id] ? ' done' : '') + (s.id === current ? ' active' : '');
+      segs[i].className = 'j-seg' + (isPassed(s.id) ? ' done' : '') + (s.id === current ? ' active' : '');
     });
     routeEl.querySelectorAll('.lrn-stop').forEach(function (b) {
-      const id = b.dataset.st, now = id === current, passed = !!progress.passed[id];
+      const id = b.dataset.st, now = id === current, passed = isPassed(id);
       b.classList.toggle('active', now);
       b.classList.toggle('visited', passed);
       b.setAttribute('aria-selected', now ? 'true' : 'false');
@@ -1970,22 +2232,27 @@
     section.dataset.station = id;
     stageEl.appendChild(section);
     const head = mk('div', 'card lrn-head' + (meta.optional ? ' is-optional' : ''));
+    const cap = ART_CAPTIONS[id] || '';
     head.innerHTML =
-      '<div class="lrn-head-top"><span class="badge badge-accent">תחנה ' + (i + 1) + ' מתוך ' + STATIONS.length + '</span>' +
-      '<span class="badge">מפגש ' + meta.meeting + '</span>' +
-      (meta.optional ? '<span class="badge lrn-opt-badge">רשות - לא בבוחן</span>' : '') + '</div>' +
-      '<h2 class="lrn-title">' + meta.titleHe + '</h2>' +
-      (meta.optional ? '<p class="lrn-opt-note"><strong>חומר רשות:</strong> הנושא הזה לא נכלל בבוחן היחידה, ולא נשאל בשאלון <bdi dir="ltr" class="ltr-term">815381</bdi> בשנים האחרונות. אפשר לדלג עליו, או ללמוד אותו כהעשרה.</p>' : '') +
-      '<nav class="lrn-toc" aria-label="חלקי התחנה"></nav>';
-    if (meta.img) {                                   // the station's illustration; a missing file removes itself
-      const art = document.createElement('img');
-      art.className = 'lrn-vignette';
-      art.alt = '';
-      art.decoding = 'async';
-      art.addEventListener('error', function () { art.remove(); head.classList.remove('has-vignette'); });
-      art.src = 'guided/img/' + meta.img + '.webp';
-      head.classList.add('has-vignette');
-      head.appendChild(art);
+      '<div class="lrn-head-text">' +
+        '<div class="lrn-head-top"><span class="badge badge-accent">תחנה ' + (i + 1) + ' מתוך ' + STATIONS.length + '</span>' +
+        '<span class="badge">מפגש ' + meta.meeting + '</span>' +
+        (meta.optional ? '<span class="badge lrn-opt-badge">רשות - לא בבוחן</span>' : '') + '</div>' +
+        '<h2 class="lrn-title">' + meta.titleHe + '</h2>' +
+        (meta.img && cap ? '<p class="lrn-art-cap">' + cap + '</p>' : '') +
+        (meta.optional ? '<p class="lrn-opt-note"><strong>חומר רשות:</strong> הנושא הזה לא נכלל בבוחן היחידה, ולא נשאל בשאלון <bdi dir="ltr" class="ltr-term">815381</bdi> בשנים האחרונות. אפשר לדלג עליו, או ללמוד אותו כהעשרה.</p>' : '') +
+        '<nav class="lrn-toc" aria-label="חלקי התחנה"></nav>' +
+      '</div>';
+    if (meta.img) {                                   // the station's illustration, large; a missing file removes itself
+      const fig = mk('div', 'lrn-art');
+      fig.setAttribute('aria-hidden', 'true');
+      artImg(meta.img, 'lrn-art-img', fig, function () {
+        head.classList.remove('has-art');
+        const c = head.querySelector('.lrn-art-cap');
+        if (c) c.remove();
+      });
+      head.classList.add('has-art');
+      head.appendChild(fig);
     }
     section.appendChild(head);
     const S = makeS(id, section);
@@ -2051,6 +2318,7 @@
       root.appendChild(stageEl);
       reportBadge();
       watchVisuals();
+      watchTrack();
     },
     show: function (payload) {
       const want = payload && payload.station ? payload.station : (current || progress.last || STATIONS[0].id);
@@ -2064,6 +2332,7 @@
   // the home badge is right even before the tab is opened
   try {
     progress = loadProgress();
+    watchTrack();
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', reportBadge);
     else reportBadge();
   } catch (_) { /* storage blocked */ }

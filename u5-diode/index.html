@@ -9,11 +9,14 @@
   <link rel="stylesheet" href="learn.css">
   <link rel="stylesheet" href="lab.css">
   <link rel="stylesheet" href="workshop.css">
+  <link rel="stylesheet" href="track.css">
   <script defer src="engine.js"></script>
   <script defer src="visuals.js"></script>
   <script defer src="content.js"></script>
   <script defer src="exercises.js"></script>
   <script defer src="app.js"></script>
+  <script defer src="guided/config.js"></script>
+  <script defer src="track.js"></script>
   <script defer src="learn.js"></script>
   <script defer src="lab.js"></script>
   <script defer src="workshop.js"></script>
@@ -44,6 +47,8 @@
       </nav>
 
       <div class="header-actions">
+        <!-- the signed-in student, the score and the sync state (track.js fills it) -->
+        <div id="track-chip" class="track-chip-host"></div>
         <a class="btn" href="../" style="text-decoration:none;">📚 <span class="lbl-long">כל היחידות</span><span class="lbl-short">יחידות</span></a>
         <button id="btn-open-formulas" class="btn">📄 <span class="lbl-long">דף נוסחאות ומחשבונים</span><span class="lbl-short">נוסחאות</span></button>
         <button id="btn-toggle-theme" class="btn" title="החלף בין מצב כיתה בהיר למצב כהה">🌙 מצב כהה</button>
@@ -56,24 +61,39 @@
          HOME: three entry cards
          ================================================================ -->
     <section id="tab-home" class="tab-panel active">
-      <div class="home-hero u5-home-hero">
-        <div class="u5-hero-text">
-          <span class="mod-badge"><span class="led-dot lp"></span>יחידה <bdi dir="ltr" class="ltr-term">U5</bdi> · לומדים, מנסים, מתרגלים</span>
+      <!-- the cover: the unit's illustration across the whole width, the title on the reading side -->
+      <div class="u5-cover">
+        <img class="u5-cover-art" src="img/cover.webp" alt="" decoding="async" onerror="this.parentNode.classList.add('no-art'); this.remove();">
+        <div class="u5-cover-scrim" aria-hidden="true"></div>
+        <div class="u5-cover-text">
+          <span class="mod-badge"><span class="led-dot lp"></span>יחידה <bdi dir="ltr" class="ltr-term">U5</bdi> · אלקטרוניקה תקבילית י"א</span>
           <h2>הדיודה: מה יש בתוכה, ואיפה המעגל מתייצב</h2>
-          <p>שלושה חלקים, לפי הסדר: לומדים את היחידה תחנה אחרי תחנה, מנסים הכול במעבדה החיה, ואז מתרגלים עם בדיקה מיידית. אפשר לעבור ביניהם בכל רגע מהסרגל העליון.</p>
+          <p>שלושה חלקים, לפי הסדר: לומדים את היחידה תחנה אחרי תחנה, מנסים הכול במעבדה החיה, ואז מתרגלים עם בדיקה מיידית.</p>
+          <div class="u5-cover-steps">
+            <button type="button" class="u5-cover-step" data-cover-go="learn"><b dir="ltr">1</b>לומדים</button>
+            <span class="u5-cover-arrow" aria-hidden="true">←</span>
+            <button type="button" class="u5-cover-step" data-cover-go="lab"><b dir="ltr">2</b>מנסים</button>
+            <span class="u5-cover-arrow" aria-hidden="true">←</span>
+            <button type="button" class="u5-cover-step" data-cover-go="workshop"><b dir="ltr">3</b>מתרגלים</button>
+          </div>
+          <!-- who is signed in and the score so far (app.js fills it from DiodeTrack) -->
+          <div id="home-greet" class="u5-cover-greet" hidden></div>
         </div>
-        <!-- the unit's illustration (house style); if the file is missing the card falls back to the plain centred hero -->
-        <img class="u5-hero-art" src="guided/img/hero.webp" alt="" decoding="async" onerror="this.parentNode.classList.remove('u5-home-hero'); this.remove();">
       </div>
 
       <div class="home-cards-grid">
         <!-- 1: learn -->
         <div class="home-card card-intro" data-launch-tab="learn" role="button" tabindex="0">
+          <div class="u5-card-media">
+            <img src="img/st-boxes.webp" alt="" loading="lazy" decoding="async" onerror="this.parentNode.remove();">
+          </div>
           <div class="home-card-top">
             <span class="home-step-pill" dir="ltr">01 · LEARN</span>
             <span id="home-badge-learn" class="badge badge-lp">8 תחנות לימוד</span>
           </div>
-          <div class="home-preview-box">
+          <h3>📚 לומדים את היחידה</h3>
+          <p>מה זו דיודה, מה יש בתוכה בכל אחד משלושת המודלים, איך בונים קו עבודה ומוצאים נקודת עבודה, נורית <bdi dir="ltr" class="ltr-term">LED</bdi> כפי שהיא מופיעה בבגרות, ותוספת רשות על מייצב זנר.</p>
+          <div class="home-preview-box u5-card-schematic">
             <svg class="home-preview-svg" viewBox="0 0 260 76" aria-hidden="true">
               <!-- three "inside the diode" boxes: wire, source, source + resistor -->
               <g fill="none" stroke-linecap="round" stroke-linejoin="round">
@@ -98,8 +118,6 @@
               <text x="215" y="72" text-anchor="middle" fill="var(--c-rd)" font-size="9.5" font-family="var(--font-mono)" font-weight="700" direction="ltr">VD0 + ID·rd</text>
             </svg>
           </div>
-          <h3>📚 לומדים את היחידה</h3>
-          <p>מה זו דיודה, מה יש בתוכה בכל אחד משלושת המודלים, איך בונים קו עבודה ומוצאים נקודת עבודה, נורית <bdi dir="ltr" class="ltr-term">LED</bdi> כפי שהיא מופיעה בבגרות, ותוספת רשות על מייצב זנר.</p>
           <div class="home-chips">
             <button type="button" class="home-chip" data-home-go="learn" data-station="s1">רכיב חד-כיווני</button>
             <button type="button" class="home-chip" data-home-go="learn" data-station="s2">שלושת המודלים</button>
@@ -113,11 +131,16 @@
 
         <!-- 2: live lab -->
         <div class="home-card card-lab" data-launch-tab="lab" role="button" tabindex="0">
+          <div class="u5-card-media">
+            <img src="img/st-curve.webp" alt="" loading="lazy" decoding="async" onerror="this.parentNode.remove();">
+          </div>
           <div class="home-card-top">
             <span class="home-step-pill" dir="ltr">02 · LIVE LAB</span>
             <span class="badge badge-accent" dir="ltr">ID · VD · Q</span>
           </div>
-          <div class="home-preview-box">
+          <h3>🔬 מעבדת חקר וסימולציה</h3>
+          <p>מעגל חי עם מבט לתוך הדיודה: מחליפים מודל, הופכים דיודה או מקור, גוררים את קו העבודה ורואים את נקודת העבודה זזה. גם נורית <bdi dir="ltr" class="ltr-term">LED</bdi> שמאירה לפי הזרם, ומייצב זנר.</p>
+          <div class="home-preview-box u5-card-schematic">
             <svg class="home-preview-svg" viewBox="0 0 260 76" aria-hidden="true">
               <line x1="30" y1="64" x2="246" y2="64" stroke="var(--border-strong)" stroke-width="1.2"/>
               <line x1="30" y1="6" x2="30" y2="64" stroke="var(--border-strong)" stroke-width="1.2"/>
@@ -135,8 +158,6 @@
               <text x="222" y="58" fill="var(--c-b)" font-size="10" font-family="var(--font-mono)" font-weight="700" direction="ltr">B</text>
             </svg>
           </div>
-          <h3>🔬 מעבדת חקר וסימולציה</h3>
-          <p>מעגל חי עם מבט לתוך הדיודה: מחליפים מודל, הופכים דיודה או מקור, גוררים את קו העבודה ורואים את נקודת העבודה זזה. גם נורית <bdi dir="ltr" class="ltr-term">LED</bdi> שמאירה לפי הזרם, ומייצב זנר.</p>
           <div class="home-chips">
             <button type="button" class="home-chip" data-home-go="lab" data-mode="series">שלושת המודלים</button>
             <button type="button" class="home-chip" data-home-go="lab" data-mode="series" data-model="sourceR">קו עבודה ו-<bdi dir="ltr" class="ltr-term">Q</bdi></button>
@@ -148,11 +169,16 @@
 
         <!-- 3: workshop -->
         <div class="home-card card-workshop" data-launch-tab="workshop" role="button" tabindex="0">
+          <div class="u5-card-media">
+            <img src="img/st-exam.webp" alt="" loading="lazy" decoding="async" onerror="this.parentNode.remove();">
+          </div>
           <div class="home-card-top">
             <span class="home-step-pill" dir="ltr">03 · WORKSHOP</span>
             <span id="home-badge-workshop" class="badge badge-done">תרגול עם בדיקה</span>
           </div>
-          <div class="home-preview-box">
+          <h3>✍️ סדנת תרגול ואימות</h3>
+          <p>אימון מהיר בבחירת מודל ובשאלה "מוליכה או לא", תרגילי היחידה וסעיפי הבגרות עם בדיקה בשלבים שמזהה טעויות אופייניות, ומחולל תרגילים אקראי.</p>
+          <div class="home-preview-box u5-card-schematic">
             <svg class="home-preview-svg" viewBox="0 0 260 76" aria-hidden="true">
               <g fill="none" stroke="var(--c-ink)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <circle cx="22" cy="22" r="4"/>
@@ -173,8 +199,6 @@
               <text x="172" y="52" fill="var(--good)" font-size="11.5" font-family="var(--font-mono)" font-weight="700" direction="ltr">= 16.5 mA ✓</text>
             </svg>
           </div>
-          <h3>✍️ סדנת תרגול ואימות</h3>
-          <p>אימון מהיר בבחירת מודל ובשאלה "מוליכה או לא", תרגילי היחידה וסעיפי הבגרות עם בדיקה בשלבים שמזהה טעויות אופייניות, ומחולל תרגילים אקראי.</p>
           <div class="home-chips">
             <button type="button" class="home-chip" data-home-go="workshop" data-view="drill">🎯 אימון מהיר</button>
             <button type="button" class="home-chip" data-home-go="workshop" data-view="curated">📋 תרגילי היחידה</button>
@@ -183,6 +207,15 @@
           </div>
           <span class="home-cta-btn">כניסה לסדנת התרגול ←</span>
         </div>
+      </div>
+
+      <!-- the eight learning stations as an illustrated route (app.js builds it from content.js) -->
+      <div class="card u5-route" id="home-route" hidden>
+        <div class="u5-route-head">
+          <h3>מסלול הלימוד: שמונה תחנות, כל אחת ברעיון אחד</h3>
+          <span class="u5-route-sub">לחיצה על תחנה פותחת אותה</span>
+        </div>
+        <div class="u5-route-track" id="home-route-track"></div>
       </div>
 
       <div class="card u5-colour-key" aria-label="מקרא הצבעים של היחידה">

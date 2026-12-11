@@ -150,6 +150,54 @@
         go(d.homeGo, payload);
       });
     });
+    document.querySelectorAll('[data-cover-go]').forEach(function (b) {
+      b.addEventListener('click', function () { go(b.dataset.coverGo); });
+    });
+    renderHomeRoute();
+    renderGreeting();
+    if (global.DiodeTrack && typeof global.DiodeTrack.onChange === 'function') {
+      global.DiodeTrack.onChange(renderGreeting);
+    }
+  }
+
+  // The eight learning stations as an illustrated route on the home screen.
+  function renderHomeRoute() {
+    const host = $('home-route'), track = $('home-route-track');
+    const list = C && C.LEARN_STATIONS;
+    if (!host || !track || !list || !list.length) return;
+    track.innerHTML = list.map(function (st, i) {
+      return '<button type="button" class="u5-stop' + (st.optional ? ' is-optional' : '') + '" data-station="' + st.id + '">'
+        + '<span class="u5-stop-art"><img src="img/' + st.img + '.webp" alt="" loading="lazy" decoding="async"></span>'
+        + '<span class="u5-stop-num" dir="ltr">' + (i + 1) + '</span>'
+        + '<span class="u5-stop-name">' + E.escapeHtml(st.shortHe) + '</span>'
+        + '<span class="u5-stop-meet">מפגש <bdi dir="ltr">' + st.meeting + '</bdi></span>'
+        + '</button>';
+    }).join('');
+    track.querySelectorAll('img').forEach(function (img) {
+      img.addEventListener('error', function () { img.parentNode.classList.add('no-art'); img.remove(); });
+    });
+    track.querySelectorAll('.u5-stop').forEach(function (b) {
+      b.addEventListener('click', function () { go('learn', { station: b.dataset.station }); });
+    });
+    host.hidden = false;
+  }
+
+  // "Hello <name>" and the score so far on the cover, when a student is signed in.
+  function renderGreeting() {
+    const el = $('home-greet'), T = global.DiodeTrack;
+    if (!el) return;
+    let st = null, sum = null;
+    try { st = T && T.student && T.student(); sum = st && T.summary && T.summary(); } catch (_) { st = null; }
+    if (!st || !st.name) { el.hidden = true; el.innerHTML = ''; return; }
+    const first = String(st.name).trim().split(/\s+/)[0];
+    let html = '<span class="u5-greet-name">שלום, ' + E.escapeHtml(first) + '</span>';
+    if (sum && isFinite(sum.score)) {
+      html += '<span class="u5-greet-score">' + (sum.score > 0
+        ? 'צברתם <b dir="ltr">' + sum.score + '</b> נקודות עד עכשיו'
+        : 'העבודה שלכם נשמרת ונשלחת למורה') + '</span>';
+    }
+    el.innerHTML = html;
+    el.hidden = false;
   }
 
   // ---------------------------------------------------------------------------------------------

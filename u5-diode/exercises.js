@@ -2179,7 +2179,51 @@
     return out;
   }
 
+  // ---------------------------------------------------------------------------------------------
+  // Scoring (BUILD_NOTES section 10) - the one place the points rule of the workshop lives
+  // ---------------------------------------------------------------------------------------------
+  const LEVEL_PTS = { 'א': 2, 'ב': 3, 'ג': 4 };
+  const MC_PTS = 2, DRILL_PTS = 1, RANDOM_PTS = 2;
+
+  /** Points of one part of a curated exercise: numeric by level (א 2, ב 3, ג 4), multiple choice 2, a revealed model answer 0 (not graded). */
+  function pointsFor(ex, part) {
+    if (!part || part.kind === 'reveal') return 0;
+    if (part.kind === 'mc') return MC_PTS;
+    if (part.kind === 'num') return LEVEL_PTS[ex.level] || 0;
+    return 0;
+  }
+  /** The guided activity's rule: first try 'pts'; -1 per wrong answer and per hint, at least 1 when solved; revealed 0. */
+  function earnedFor(pts, wrong, hints, revealed) {
+    if (revealed) return 0;
+    return Math.max(1, pts - (wrong || 0) - (hints || 0));
+  }
+  function trackId(ex, part) { return 'ws.' + ex.id + '.' + part.id; }
+  function trackGroup(ex) { return ex.lesson === 21 ? 'ws21' : 'ws22'; }
+  /** A short plain-text name of a part for the results sheet: the exercise's source label plus the part. */
+  function partTitle(ex, part) {
+    const label = stripTags(part.label || '').replace(/\s+/g, ' ').trim();
+    const same = ex.parts.filter(function (p) { return p.label === part.label; });
+    const nth = same.length > 1 ? ' (' + (same.indexOf(part) + 1) + ')' : '';
+    const name = !label ? 'סעיף ' + part.id : (label.length <= 2 ? 'סעיף ' + label : label);
+    return stripTags(ex.sourceHe).replace(/\s+/g, ' ').trim() + ' · ' + name + nth;
+  }
+  /** Every graded part of every curated exercise, in the shape DiodeTrack.declare() takes. */
+  function trackItems() {
+    const out = [];
+    EXERCISES.forEach(function (ex) {
+      ex.parts.forEach(function (p) {
+        const pts = pointsFor(ex, p);
+        if (!pts) return;
+        out.push({ id: trackId(ex, p), group: trackGroup(ex), pts: pts, optional: Boolean(ex.optional),
+          titleHe: partTitle(ex, p), skillHe: TOPICS[ex.topic] || '', kind: p.kind });
+      });
+    });
+    return out;
+  }
+
   const api = {
+    scoring: { pointsFor: pointsFor, earnedFor: earnedFor, trackId: trackId, trackGroup: trackGroup, partTitle: partTitle,
+      trackItems: trackItems, LEVEL_PTS: LEVEL_PTS, MC_PTS: MC_PTS, DRILL_PTS: DRILL_PTS, RANDOM_PTS: RANDOM_PTS },
     EXERCISES: EXERCISES, TOPICS: TOPICS, FAMILIES: FAMILIES, FAMILY_KEYS: FAMILY_KEYS,
     family: family, generate: generate, buildCustom: buildCustom, mulberry32: mulberry32,
     drill: { model: drillModel, state: drillState, APPROACH: APPROACH },

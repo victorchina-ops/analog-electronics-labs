@@ -9,7 +9,7 @@
   const L = E.L, T = E.T;
 
   // The learning route. Ids are used by the home chips, by DiodeApp.go('learn', { station }) and by learn.js.
-  // img: the station's vignette in guided/img/ (house-style illustration; a missing file is simply not shown).
+  // img: the station's illustration in img/ (house style, 520 px; a missing file is simply not shown).
   const LEARN_STATIONS = [
     { id: 's1', img: 'st-valve', titleHe: 'הדיודה: רכיב שמוליך בכיוון אחד', shortHe: 'רכיב חד-כיווני', formula: 'A → K', meeting: 21 },
     { id: 's2', img: 'st-boxes', titleHe: 'האופיין ושלושת המודלים', shortHe: 'שלושת המודלים', formula: 'VD = 0 | 0.7V | VD0 + ID·rd', meeting: 21 },

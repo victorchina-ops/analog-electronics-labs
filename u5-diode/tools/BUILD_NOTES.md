@@ -260,3 +260,94 @@ python3 /home/claude/work/scripts/shot.py "http://127.0.0.1:8775/u5-diode/|/home
 your screenshots with the Read tool at 1440 px and at 390 px, in light and in dark
 (`document.documentElement.dataset.theme='dark'` then call your redraw). Fix what you see: clipped
 labels, overlapping text, wrong text direction, empty states. Zero page errors.
+
+## 10. Student sign-in, scoring and the results sheet in the lab (`track.js` -> `window.DiodeTrack`)
+
+Added on 11.12 at the teacher's request: the lab itself (not only `guided.html`) identifies the student,
+scores the graded items "like the guided activity" and reports to the same Google Sheet, so the teacher
+has a record of what each student did and can grade it.
+
+**What is graded.** The "check yourselves" questions of the learn tab, the parts of the curated
+workshop exercises, and (as free practice) the drill and the random generator. The live lab tab is not graded.
+
+**The scoring rule (the guided activity's rule).** An item has points (`pts`). Solved at the first try
+without hints: full points. Every wrong answer costs 1 and every opened hint costs 1, but an item that
+is finally solved is worth at least 1. "Show the solution" before solving: 0. The first final result
+of an item counts; solving it again later changes nothing. Points per item:
+learn question - multiple choice 2, numeric 3; workshop part - by the exercise's level: א 2, ב 3, ג 4,
+and a multiple-choice part 2; drill question 1 (one shot: right 1, wrong 0); random-generator part 2.
+Revealed model answers and the homework checker are not graded.
+
+**Groups** (these are the five "stations" the sheet has columns for - ids are fixed):
+`learn21` לימוד - מפגש 21 (learn stations 1-5) · `learn22` לימוד - מפגש 22 (learn stations 6-8) ·
+`ws21` סדנה - תרגילי מפגש 21 · `ws22` סדנה - תרגילי מפגש 22 ובגרות · `free` אימון מהיר ומחולל.
+Optional material (learn station 8, the zener exercises) is `optional: true`: it earns points but is
+not part of the maximum.
+
+**The API the tabs call** (all calls are safe when nobody is signed in: they keep working and return
+the same shapes, they just record nothing):
+
+```
+DiodeTrack.declare(items)                 once at mount: every fixed graded item of your tab
+    items = [{ id, group, pts, optional?, titleHe, skillHe, kind: 'num' | 'mc' }]
+DiodeTrack.get(id) -> { state: 'open' | 'solved' | 'revealed', wrong, hints, earned, pts, attempts: [text] }
+DiodeTrack.wrong(id, answerText)          a wrong answer was checked
+DiodeTrack.hint(id)                       a hint was opened (call once per hint opened)
+DiodeTrack.solved(id, answerText, expectedText) -> { earned, pts, first: bool }   first=false: it was already final
+DiodeTrack.revealed(id, expectedText)     the solution was shown before the item was solved
+DiodeTrack.free(item, result)             one-off practice items (drill, random): item as in declare (id unique
+                                          per generated question, group 'free'), result = { ok: bool, wrong, hints,
+                                          revealed, answerText, expectedText }
+DiodeTrack.student() -> { name, phone } | null        DiodeTrack.preview -> true in the teacher's ?preview=1
+DiodeTrack.onChange(fn)                   called after sign-in, sign-out and every score change
+DiodeTrack.summary() -> { score, max, groups: { learn21: { earned, max, done, total }, ... } }
+```
+
+Item ids are stable strings: `learn.s3.q2`, `ws.m21-11.b`, `drill.<n>`, `rand.<family>.<n>`.
+A tab shows the points of each graded item next to it (`3 נק'`), shows what was earned once it is final,
+and restores the final state of items from `DiodeTrack.get(id)` when it draws them (a signed-in
+student who returns sees the same solved items the sheet has). When `DiodeTrack.student()` is null the
+points are still shown, with no score.
+
+**Sign-in** is a dialog on the first visit: first name, last name, mobile phone - the same fields and
+validation as the guided activity (`guided/core.js`), pre-filled from another activity on the site if
+one was signed in on this device. A small "continue without signing in" link lets a visitor in as a
+guest; the header chip then says so and offers to sign in. `?preview=1` is the teacher's view: no
+dialog, nothing is sent.
+
+**Reporting** uses the guided runner's wire format unchanged (`type: 'batch'`, `head`, `events`,
+`summary` - read `guided/core.js` and `guided/gas/Code.gs`), with `app: 'u5-diode-lab'`. The sheet script
+only needs that id in `APPS` (tab suffix ` - דיודה מעבדה`). Same queue discipline as the runner: every
+final item is saved in the browser first, queued, sent in small batches, and leaves the queue only
+when the sheet answered; reloading must not create duplicates. The address is `guided/config.js`'s
+endpoint (the lab loads that file).
+
+## 11. Illustrations in the lab (11.12: "the pictures are small - integrate them better")
+
+Ten house-style illustrations exist in `img/` at 520 px (`st-valve`, `st-boxes`, `st-bridge`, `st-lines`,
+`st-crossroads`, `st-curve`, `st-lamp`, `st-exam`, `st-tank`) and `img/cover.webp` (1536 x 660, the
+workbench). They are watercolour drawings on pure white. Rules:
+- Show them large: 160 px and up on a desktop, never as a thumbnail-sized decoration in a corner.
+- On a light card they sit directly on the card (white on white disappears; `mix-blend-mode: multiply`
+  on tinted backgrounds). In the dark theme they sit on a rounded cream "paper" tile (`#fffdf8`).
+- An illustration is tied to its idea with one short caption in the teacher's terms (the one-way valve:
+  current passes in one direction only; the raised bridge: an open circuit; the three boxes: what is
+  inside the diode in each model; the crossing lines and the crossroads: the operating point is where
+  the two lines meet; the tank with the overflow pipe: the zener holds the level).
+- Every `<img>` has `alt=""`, `loading="lazy"`, a fixed aspect box so the page does not jump, and removes
+  itself (and its frame) on error.
+
+### After the independent review (11.12)
+
+- Signing out ("זה לא אני") keeps the student's state on the device, by name and phone (`u5-diode-lab.shelf.v1`,
+  at most 15 students). Signing in again with the same name and phone resumes the same attempt: the same row in
+  the sheet, the final items stay final. A new attempt number is given only to the same name with another phone.
+- The same wrong answer submitted twice in a row counts once, in the learn tab and in the workshop, also across a reload.
+- Multiple-choice options do not carry the right answer in the page (no `data-ok`); tests find it in the teacher's preview.
+- When a write to storage fails (storage full), the copy in memory is used for the rest of the visit and is still sent.
+- A change of student resets the workshop's drill counters and random exercise; device-level "solved" marks are written for guests only.
+- The student's panel shows the points collected and the progress per group, never a percentage of the whole site
+  (the maximum is 608 points: 70 in the learn tab, 538 in the workshop).
+- The sheet script: text read back from the sheet is guarded again before it is written to the analysis sheets
+  (`write_`), a submitted row of the lab is coloured light blue and not by percent (`OPEN_ENDED`), and the one-off
+  practice questions (`drill.*`, `rand.*`) are left out of the per-step analysis (`ONE_OFF`).

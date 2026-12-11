@@ -1,6 +1,63 @@
 /* workshop.css - the exercise workshop tab of the U5 diode lab (classes prefixed .ws-) */
 
-.ws-header { align-items: center; }
+/* ---- the opening band: the clipboard drawing, the title, the score, the four views ---- */
+.ws-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 188px;
+  grid-template-areas: "text art" "score art" "views art";
+  align-items: center;
+  gap: 0.55rem 1.5rem;
+  margin-bottom: 1rem;
+  padding: 1rem 1.4rem 1rem 1.1rem;
+}
+.ws-hero:not(.has-art) { grid-template-columns: minmax(0, 1fr); grid-template-areas: "text" "score" "views"; }
+.ws-hero-text { grid-area: text; min-width: 0; align-self: end; }
+.ws-hero-title { margin: 0; font-size: 1.45rem; font-weight: 800; line-height: 1.25; }
+.ws-hero-lead { margin: 0.25rem 0 0; color: var(--muted); font-size: 0.95rem; line-height: 1.55; max-width: 78ch; }
+.ws-hero-score { grid-area: score; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.2rem 0.9rem; font-size: 0.88rem; }
+.ws-score-main, .ws-score-lbl { white-space: nowrap; }
+.ws-hero-score:empty { display: none; }
+.ws-score-main { display: inline-flex; align-items: baseline; gap: 0.45rem; }
+.ws-score-lbl { font-weight: 700; }
+.ws-score-num { font-size: 1.2rem; font-weight: 800; color: var(--u5-color, var(--accent)); }
+.ws-score-sub { color: var(--muted); }
+.ws-score-guest { font-size: 0.84rem; }
+.ws-link { background: none; border: 0; padding: 0; font: inherit; font-weight: 700; color: var(--accent); text-decoration: underline; cursor: pointer; }
+.ws-hero .ws-views { grid-area: views; justify-self: start; align-self: start; }
+.ws-art { flex: 0 0 auto; aspect-ratio: 1 / 1; }
+.ws-art img { display: block; width: 100%; height: 100%; object-fit: contain; mix-blend-mode: multiply; }
+.ws-hero-art { grid-area: art; width: 188px; }
+[data-theme="dark"] .ws-art { background: #fffdf8; border-radius: 18px; padding: 8px; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35); }
+[data-theme="dark"] .ws-art img { mix-blend-mode: normal; }
+
+/* the homework checker's drawing: a sheet with a ruler and a pencil */
+.ws-custom-head { display: flex; align-items: center; gap: 1.25rem; }
+.ws-custom-intro { flex: 1 1 auto; min-width: 0; }
+.ws-custom-art { width: 164px; }
+.ws-custom-note { font-size: 0.84rem; margin-bottom: 0; }
+
+/* points of a graded part / drill question */
+.ws-pts {
+  float: left;
+  margin: 0 0.5rem 0.2rem 0;
+  padding: 0.05rem 0.5rem;
+  border-radius: 99px;
+  font-size: 0.76rem;
+  font-weight: 800;
+  white-space: nowrap;
+  color: var(--u5-color, var(--accent));
+  background: rgba(217, 119, 6, 0.09);
+  border: 1px solid rgba(217, 119, 6, 0.35);
+}
+.ws-pts.is-full { color: var(--good); background: rgba(34, 197, 94, 0.1); border-color: rgba(34, 197, 94, 0.45); }
+.ws-pts.is-part { color: var(--fg); background: rgba(34, 197, 94, 0.07); border-color: rgba(34, 197, 94, 0.35); }
+.ws-pts.is-zero { color: var(--muted); background: var(--card-soft); border-color: var(--border-strong); }
+.ws-drill-kind { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+.ws-drill-kind .ws-pts { float: none; margin: 0; letter-spacing: 0; }
+.ws-item-pts { font-family: var(--font-mono); font-size: 0.7rem; color: var(--muted); white-space: nowrap; }
+.ws-item-pts.has-pts { color: var(--good); font-weight: 700; }
+.mc-option.ws-was-shown { border-color: var(--warn); }
+
 .ws-views .seg-btn { font-size: 0.92rem; padding: 0.5rem 0.95rem; }
 .ws-count { color: var(--muted); font-weight: 500; }
 .ws-panel[hidden], .ws-part [hidden], .ws-ex [hidden], .ws-drill-card [hidden] { display: none !important; }
@@ -28,7 +85,7 @@
 /* ---- curated: list + player ---- */
 .ws-cur-layout {
   display: grid;
-  grid-template-columns: 250px minmax(0, 1fr);
+  grid-template-columns: 268px minmax(0, 1fr);
   gap: 1rem;
   align-items: start;
 }
@@ -267,7 +324,14 @@
 @media (max-width: 640px) {
   .ws-views { display: grid; grid-template-columns: 1fr 1fr; width: 100%; }
   .ws-views .seg-btn { padding: 0.45rem 0.4rem; font-size: 0.85rem; }
-  .ws-header #ws-progress-badge { width: 100%; text-align: center; }
+  .ws-hero { grid-template-columns: minmax(0, 1fr) 110px; grid-template-areas: "text art" "score score" "views views"; gap: 0.7rem 0.8rem; padding: 0.85rem 0.85rem 0.9rem; }
+  .ws-hero-art { width: 110px; align-self: start; }
+  .ws-hero-title { font-size: 1.2rem; }
+  .ws-hero-lead { font-size: 0.88rem; }
+  .ws-hero .ws-views { justify-self: stretch; }
+  [data-theme="dark"] .ws-art { padding: 5px; border-radius: 14px; }
+  .ws-custom-head { align-items: flex-start; gap: 0.75rem; }
+  .ws-custom-art { width: 96px; }
   .ws-filters { gap: 0.5rem; }
   .ws-select { min-width: 0; width: 100%; }
   .ws-filter-group { width: 100%; }

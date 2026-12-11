@@ -115,6 +115,71 @@
   }
 
   // -----------------------------------------------------------------------------------------------
+  // Scoring and recording (BUILD_NOTES section 10). Every call is guarded: the tab works without track.js.
+  // -----------------------------------------------------------------------------------------------
+  const S = X.scoring;
+  function TR() { const t = global.DiodeTrack; return t && typeof t.declare === 'function' ? t : null; }
+  function tcall(name, args) {
+    const t = TR();
+    if (!t || typeof t[name] !== 'function') return undefined;
+    try { return t[name].apply(t, args || []); } catch (err) { if (global.console) global.console.error('[workshop track] ' + name, err); return undefined; }
+  }
+  function student() { const s = tcall('student'); return s && typeof s === 'object' ? s : null; }
+  function signedIn() { return Boolean(student()); }
+  function studentKey() { const s = student(); return s ? String(s.phone || s.name || 'student') : ''; }
+  function trackGet(id) { const g = tcall('get', [id]); return g && typeof g === 'object' ? g : null; }
+  function plain(html) { return String(html == null ? '' : html).replace(/<[^>]*>/g, '').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/\s+/g, ' ').trim(); }
+  function expectedPlain(p) { return p.kind === 'num' ? E.smart(p.expected) + ' ' + p.unit : plain(answerText(p)); }
+  function ptsWord(n) { return n + " נק'"; }
+
+  let declared = false;
+  function declareAll() {
+    if (declared || !TR()) return;
+    declared = true;
+    tcall('declare', [S.trackItems()]);
+  }
+
+  /** The drill's best streak is kept per person on a shared device (a guest's under the old key). */
+  function bestKey() { const k = studentKey(); return 'ws-drill-best' + (k ? ':' + k : ''); }
+
+  /** A running number per student (and per kind), so practice ids never repeat for that student. */
+  function nextRun(kind, idOf) {
+    const key = 'ws-run-' + kind + ':' + (studentKey() || 'guest');
+    let n = Number(store().get(key, 0)) || 0;
+    for (let guard = 0; guard < 1000; guard++) {
+      n++;
+      const g = trackGet(idOf(n));
+      if (!g || !g.state || g.state === 'open') break;
+    }
+    store().set(key, n);
+    return n;
+  }
+
+  /** The final state of a curated part, from the tracker, when a student is signed in. */
+  function savedPart(ex, p) {
+    if (!signedIn() || !S.pointsFor(ex, p)) return null;
+    return trackGet(S.trackId(ex, p));
+  }
+
+  /** Earned / maximum of one curated exercise for the signed-in student, and whether every graded part is final. */
+  function exerciseScore(ex) {
+    let earned = 0, max = 0, graded = 0, final = 0;
+    ex.parts.forEach(function (p) {
+      const pts = S.pointsFor(ex, p);
+      if (!pts) return;
+      graded++; max += pts;
+      const g = trackGet(S.trackId(ex, p));
+      if (g && (g.state === 'solved' || g.state === 'revealed')) { final++; earned += Number(g.earned) || 0; }
+    });
+    return { earned: earned, max: max, done: graded > 0 && final === graded, graded: graded };
+  }
+  function exerciseDone(ex) {
+    if (!signedIn()) return Boolean(st.solved[ex.id]);
+    const sc = exerciseScore(ex);
+    return sc.graded ? sc.done : Boolean(st.solved[ex.id]);
+  }
+
+  // -----------------------------------------------------------------------------------------------
   // The player: one exercise, its parts one after another
   // -----------------------------------------------------------------------------------------------
   function badgeRow(ex) {
@@ -137,11 +202,28 @@
   }
 
   /**
-   * Renders ex into host. o: { onChange(ex, states), extraActions: html, onAction(name), progressKey }
+   * Renders ex into host. o: { onChange(ex, states), extraActions: html, onAction(name),
+   *   score: 'curated' (declared items, restored from the tracker) | 'random' (free items) | undefined (not graded) }
    */
   function renderPlayer(host, ex, o) {
     o = o || {};
-    const states = ex.parts.map(function () { return { status: 'open', tries: 0, hints: 0 }; });
+    const states = ex.parts.map(function (p) {
+      const s = { status: 'open', tries: 0, hints: 0, pts: 0, earned: null, id: null };
+      if (o.score === 'curated') {
+        s.pts = S.pointsFor(ex, p);
+        s.id = s.pts ? S.trackId(ex, p) : null;
+        const g = savedPart(ex, p);
+        if (g) {
+          if (g.state === 'solved') { s.status = 'solved'; s.earned = Number(g.earned) || 0; s.restored = true; }
+          else if (g.state === 'revealed') { s.status = 'shown'; s.earned = 0; s.restored = true; }
+          else { s.tries = Number(g.wrong) || 0; s.hints = Math.min(Number(g.hints) || 0, p.hints.length); }
+          s.attempts = g.attempts || [];
+        }
+      } else if (o.score === 'random' && p.kind !== 'reveal') {
+        s.pts = S.RANDOM_PTS;
+      }
+      return s;
+    });
     const figs = ex.figures || [];
     const smallGrid = figs.length > 2 || figs.some(function (f) { return f.small; });
     host.innerHTML =
@@ -152,7 +234,7 @@
           (figs.length ? '<div class="ws-figs' + (smallGrid ? ' ws-figs-grid' : '') + '">' + figs.map(function (f) { return figHtml(f); }).join('') + '</div>' : '') +
         '</div>' +
         '<div class="ws-progress"><div class="ws-progress-bar"><span></span></div><span class="ws-progress-text"></span></div>' +
-        '<div class="subq-list ws-parts">' + ex.parts.map(function (p, i) { return partHtml(p, i); }).join('') + '</div>' +
+        '<div class="subq-list ws-parts">' + ex.parts.map(function (p, i) { return partHtml(p, i, states[i]); }).join('') + '</div>' +
         '<div class="ex-actions ws-actions">' +
           (ex.lab ? '<button type="button" class="btn btn-sm" data-act="lab">🔬 פתחו במעבדה</button>' : '') +
           (o.extraActions || '') +
@@ -164,8 +246,13 @@
     function refresh() {
       const done = states.filter(function (s) { return s.status !== 'open'; }).length;
       const good = states.filter(function (s) { return s.status === 'solved'; }).length;
+      const scored = states.filter(function (s) { return s.pts; });
+      const earned = scored.reduce(function (a, s) { return a + (s.status !== 'open' ? (s.earned || 0) : 0); }, 0);
+      const max = scored.reduce(function (a, s) { return a + s.pts; }, 0);
       $('.ws-progress-bar span', host).style.width = (100 * done / states.length) + '%';
-      $('.ws-progress-text', host).innerHTML = 'סעיפים: ' + L(done + ' / ' + states.length) + (done === states.length ? (good === states.length ? ' · <strong class="ws-good">כל הסעיפים נפתרו</strong>' : ' · נפתר בעזרת פתרון') : '');
+      $('.ws-progress-text', host).innerHTML = 'סעיפים: ' + L(done + ' / ' + states.length) +
+        (max ? ' · ניקוד: ' + L(earned + ' / ' + max) : '') +
+        (done === states.length ? (good === states.length ? ' · <strong class="ws-good">כל הסעיפים נפתרו</strong>' : ' · נפתר בעזרת פתרון') : '');
       // the next open part gets the focus ring
       let first = -1;
       states.forEach(function (s, i) { if (first < 0 && s.status === 'open') first = i; });
@@ -173,7 +260,31 @@
       if (o.onChange) o.onChange(ex, states);
     }
 
-    parts.forEach(function (el, i) { wirePart(el, ex.parts[i], states[i], refresh); });
+    // the record of a random-generator part that became final (one free item per part)
+    const runFor = function () {
+      if (!ex._run) ex._run = nextRun('rand.' + ex.family, function (n) { return 'rand.' + ex.family + '.' + n + '.' + ex.parts[0].id; });
+      return ex._run;
+    };
+    function record(p, s, what, raw) {
+      if (!s.pts) return;
+      if (o.score === 'curated') {
+        if (what === 'wrong') tcall('wrong', [s.id, String(raw)]);
+        else if (what === 'hint') tcall('hint', [s.id]);
+        else if (what === 'revealed') tcall('revealed', [s.id, expectedPlain(p)]);
+        else if (what === 'solved') {
+          const r = tcall('solved', [s.id, String(raw), expectedPlain(p)]);
+          if (signedIn() && r && Number.isFinite(Number(r.earned))) s.earned = Number(r.earned);
+        }
+      } else if (o.score === 'random' && (what === 'solved' || what === 'revealed')) {
+        const fam = X.family(ex.family);
+        const famName = fam ? fam.nameHe : ex.titleHe;
+        tcall('free', [{ id: 'rand.' + ex.family + '.' + runFor() + '.' + p.id, group: 'free', pts: s.pts, kind: p.kind,
+          titleHe: 'מחולל אקראי · ' + plain(famName) + ' · ' + S.partTitle(ex, p).split(' · ').pop(), skillHe: plain(X.TOPICS[ex.topic] || famName) },
+        { ok: what === 'solved', wrong: s.tries, hints: s.hints, revealed: what === 'revealed', answerText: what === 'solved' ? String(raw) : '', expectedText: expectedPlain(p) }]);
+      }
+    }
+
+    parts.forEach(function (el, i) { wirePart(el, ex.parts[i], states[i], refresh, record); });
     host.querySelectorAll('[data-act]').forEach(function (b) {
       b.addEventListener('click', function () {
         const a = b.getAttribute('data-act');
@@ -185,25 +296,41 @@
     return { states: states };
   }
 
-  function partHtml(p, i) {
+  /** The points chip of a part: before answering, while answering (what is still possible) and when final. */
+  function ptsHtml(s) {
+    if (!s.pts) return '';
+    if (s.status === 'shown') return "0 נק' - הפתרון הוצג";
+    if (s.status === 'solved') return s.earned === s.pts ? ptsWord(s.pts) : s.earned + ' מתוך ' + ptsWord(s.pts);
+    const can = S.earnedFor(s.pts, s.tries, s.hints, false);
+    return can < s.pts ? 'עד ' + can + ' מתוך ' + ptsWord(s.pts) : ptsWord(s.pts);
+  }
+  function updatePts(el, s) {
+    const chip = el.querySelector('.ws-pts');
+    if (!chip) return;
+    chip.textContent = ptsHtml(s);
+    chip.className = 'ws-pts' + (s.status === 'solved' ? (s.earned === s.pts ? ' is-full' : ' is-part') : s.status === 'shown' ? ' is-zero' : '');
+  }
+  function hintLabel(s, more) { return '💡 ' + (more ? 'רמז נוסף' : 'רמז') + (s.pts ? " · 1- נק'" : ''); }
+
+  function partHtml(p, i, s) {
     let body = '';
     if (p.kind === 'num') {
       body = '<div class="subq-controls">' +
         '<div class="subq-input-wrap"><input class="subq-input" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" aria-label="התשובה"><span class="ws-unit">' + esc(p.unit) + '</span></div>' +
         '<button type="button" class="btn btn-primary btn-sm" data-do="check">בדקו</button>' +
-        (p.hints.length ? '<button type="button" class="btn btn-sm" data-do="hint">💡 רמז</button>' : '') +
-        '<button type="button" class="btn btn-sm ws-show-btn" data-do="show" hidden>הציגו פתרון</button>' +
+        (p.hints.length ? '<button type="button" class="btn btn-sm" data-do="hint">' + hintLabel(s, false) + '</button>' : '') +
+        '<button type="button" class="btn btn-sm ws-show-btn" data-do="show" hidden>הציגו פתרון' + (s.pts ? " · 0 נק'" : '') + '</button>' +
         '</div>';
     } else if (p.kind === 'mc') {
       body = '<div class="mc-options-grid">' + p.options.map(function (op, k) {
         return '<button type="button" class="mc-option" data-opt="' + k + '"><span class="mc-letter">' + 'אבגדה'[k] + '</span><span>' + op.textHe + '</span></button>';
-      }).join('') + '</div>' + (p.hints.length ? '<div class="mc-actions-row"><button type="button" class="btn btn-sm" data-do="hint">💡 רמז</button></div>' : '');
+      }).join('') + '</div>' + (p.hints.length ? '<div class="mc-actions-row"><button type="button" class="btn btn-sm" data-do="hint">' + hintLabel(s, false) + '</button></div>' : '');
     } else {
       body = '<div class="subq-controls"><button type="button" class="btn btn-sm btn-primary" data-do="reveal">הציגו תשובה לדוגמה</button></div>' +
         '<div class="ws-reveal" hidden><div class="ws-model-answer">' + p.answerHe + '</div>' + (p.figure ? figHtml(p.figure, 'ws-fig-reveal') : '') + '</div>';
     }
     return '<div class="subq-row ws-part" data-i="' + i + '">' +
-      '<div class="subq-prompt"><span class="ws-plabel">' + p.label + '</span> ' + p.askHe + '</div>' + body +
+      '<div class="subq-prompt">' + (s.pts ? '<span class="ws-pts"></span>' : '') + '<span class="ws-plabel">' + p.label + '</span> ' + p.askHe + '</div>' + body +
       '<div class="feedback-msg"></div><div class="ws-hints"></div><div class="ws-sol" hidden></div></div>';
   }
 
@@ -219,20 +346,65 @@
     sol.innerHTML = '<div class="ws-sol-head">' + (withAnswer ? 'התשובה: ' + answerText(p) : 'הפתרון המלא') + '</div>' + blocksHtml(p.solution);
   }
 
-  function wirePart(el, p, s, refresh) {
+  function addHint(el, p, k) {
+    el.querySelector('.ws-hints').insertAdjacentHTML('beforeend', '<div class="feedback-msg show hint">' + (p.hints.length > 1 ? '<strong>רמז ' + (k + 1) + ':</strong> ' : '') + p.hints[k] + '</div>');
+  }
+
+  /** Draws a part that is already final (solved, or its solution shown): nothing can be earned any more. */
+  function drawFinal(el, p, s, fresh) {
+    el.querySelectorAll('button').forEach(function (b) { b.disabled = true; });
+    el.classList.add('ws-done');
+    if (s.status === 'shown') el.classList.add('ws-shown');
+    if (p.kind === 'num') {
+      const input = el.querySelector('.subq-input');
+      input.readOnly = true;
+      input.classList.remove('wrong');
+      if (s.status === 'solved') input.classList.add('correct');
+      if (!fresh) input.value = E.smart(p.expected);
+      el.querySelector('[data-do="show"]').hidden = true;
+    } else if (p.kind === 'mc' && !fresh) {
+      const k = p.options.findIndex(function (o) { return o.correct; });
+      const b = el.querySelector('.mc-option[data-opt="' + k + '"]');
+      if (b) b.classList.add(s.status === 'solved' ? 'correct' : 'ws-was-shown');
+    }
+    if (!fresh) {
+      setFeedback(el, s.status === 'solved' ? 'correct' : 'hint', s.status === 'solved'
+        ? '<strong>כבר פתרתם את הסעיף.</strong> הניקוד נשמר' + (s.pts ? ' (' + ptsHtml(s) + ')' : '') + '. הפתרון כאן לעיון.'
+        : 'הפתרון של הסעיף כבר הוצג, ולכן אין עליו ניקוד. הפתרון כאן לעיון.');
+      openSolution(el, p, s.status !== 'solved' || p.kind === 'mc');
+    }
+    updatePts(el, s);
+  }
+
+  function wirePart(el, p, s, refresh, record) {
     const hintBtn = el.querySelector('[data-do="hint"]');
+    // hints already opened in an earlier visit (the tracker counted them) are shown again
+    for (let k = 0; k < s.hints; k++) addHint(el, p, k);
+    if (hintBtn && s.hints) { if (s.hints >= p.hints.length) hintBtn.disabled = true; else hintBtn.textContent = hintLabel(s, true); }
     if (hintBtn) hintBtn.addEventListener('click', function () {
-      if (s.hints >= p.hints.length) return;
-      const box = el.querySelector('.ws-hints');
-      box.insertAdjacentHTML('beforeend', '<div class="feedback-msg show hint">' + (p.hints.length > 1 ? '<strong>רמז ' + (s.hints + 1) + ':</strong> ' : '') + p.hints[s.hints] + '</div>');
+      if (s.status !== 'open' || s.hints >= p.hints.length) return;
+      addHint(el, p, s.hints);
       s.hints++;
+      record(p, s, 'hint');
       if (s.hints >= p.hints.length) { hintBtn.disabled = true; }
-      else hintBtn.textContent = '💡 רמז נוסף';
+      else hintBtn.textContent = hintLabel(s, true);
+      updatePts(el, s);
     });
+
+    const finish = function (status, raw) {
+      s.status = status;
+      s.earned = status === 'solved' ? S.earnedFor(s.pts, s.tries, s.hints, false) : 0;
+      record(p, s, status === 'solved' ? 'solved' : 'revealed', raw);
+    };
 
     if (p.kind === 'num') {
       const input = el.querySelector('.subq-input');
       const showBtn = el.querySelector('[data-do="show"]');
+      if (s.tries >= 2 && s.status === 'open') showBtn.hidden = false;
+      // the same wrong answer checked twice in a row (Enter pressed twice, or again after a reload) counts once,
+      // as in the learn tab
+      const wrongKey = function (t) { return String(t).replace(/\s+/g, ' ').trim().slice(0, 40); };
+      let lastWrong = s.tries && s.attempts && s.attempts.length ? wrongKey(s.attempts[s.attempts.length - 1]) : null;
       const doCheck = function () {
         if (s.status !== 'open') return;
         const raw = input.value;
@@ -240,33 +412,34 @@
         const r = X.check(p, raw);
         input.classList.remove('correct', 'wrong');
         if (r.status === 'invalid') { setFeedback(el, 'hint', r.feedbackHe); return; }
+        if (r.status !== 'correct' && wrongKey(String(raw).trim() + ' ' + p.unit) === lastWrong) {
+          input.classList.add('wrong');
+          setFeedback(el, 'wrong', r.feedbackHe + ' <span class="ws-muted">זו אותה תשובה כמו קודם, והיא לא נספרה שוב.</span>');
+          return;
+        }
         if (r.status === 'correct') {
-          s.status = 'solved';
-          input.classList.add('correct');
-          input.readOnly = true;
+          finish('solved', String(raw).trim() + ' ' + p.unit);
+          drawFinal(el, p, s, true);
           setFeedback(el, 'correct', '<strong>נכון.</strong> ' + p.whyHe);
-          el.querySelectorAll('button').forEach(function (b) { b.disabled = true; });
-          el.classList.add('ws-done');
           openSolution(el, p, false);
           refresh();
           return;
         }
         s.tries++;
+        lastWrong = wrongKey(String(raw).trim() + ' ' + p.unit);
+        record(p, s, 'wrong', String(raw).trim() + ' ' + p.unit);
         input.classList.add('wrong');
-        const lead = r.trap !== null && r.trap !== undefined ? '' : (s.tries === 1 ? '' : '');
-        setFeedback(el, 'wrong', lead + r.feedbackHe + (s.tries >= 2 ? ' <span class="ws-muted">אפשר לבקש רמז, או להציג את הפתרון.</span>' : ''));
+        setFeedback(el, 'wrong', r.feedbackHe + (s.tries >= 2 ? ' <span class="ws-muted">אפשר לבקש רמז, או להציג את הפתרון.</span>' : ''));
         if (s.tries >= 2) showBtn.hidden = false;
+        updatePts(el, s);
       };
       el.querySelector('[data-do="check"]').addEventListener('click', doCheck);
       input.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); doCheck(); } });
       showBtn.addEventListener('click', function () {
         if (s.status !== 'open') return;
-        s.status = 'shown';
+        finish('shown');
         input.value = E.smart(p.expected);
-        input.readOnly = true;
-        input.classList.remove('wrong');
-        el.querySelectorAll('button').forEach(function (b) { b.disabled = true; });
-        el.classList.add('ws-done', 'ws-shown');
+        drawFinal(el, p, s, true);
         setFeedback(el, 'hint', 'הנה הדרך המלאה. נסו לכתוב אותה במחברת בלי להסתכל.');
         openSolution(el, p, true);
         refresh();
@@ -277,18 +450,18 @@
           if (s.status !== 'open') return;
           const op = p.options[Number(btn.getAttribute('data-opt'))];
           if (op.correct) {
-            s.status = s.tries ? 'solved' : 'solved';
+            finish('solved', plain(op.textHe));
             btn.classList.add('correct');
+            drawFinal(el, p, s, true);
             setFeedback(el, 'correct', '<strong>נכון.</strong> ' + op.fbHe);
-            el.querySelectorAll('.mc-option, [data-do]').forEach(function (b) { b.disabled = true; });
-            el.classList.add('ws-done');
-            
             refresh();
           } else {
             s.tries++;
+            record(p, s, 'wrong', plain(op.textHe));
             btn.classList.add('wrong');
             btn.disabled = true;
             setFeedback(el, 'wrong', op.fbHe);
+            updatePts(el, s);
           }
         });
       });
@@ -305,6 +478,8 @@
         refresh();
       });
     }
+    if (s.status !== 'open') drawFinal(el, p, s, false);
+    else updatePts(el, s);
   }
 
   // -----------------------------------------------------------------------------------------------
@@ -313,15 +488,20 @@
   function mount(el) {
     root = el;
     st.solved = store().get('ws-solved', {}) || {};
-    st.drill.best = Number(store().get('ws-drill-best', 0)) || 0;
+    st.drill.best = Number(store().get(bestKey(), 0)) || 0;
     const n = X.EXERCISES.length;
     root.innerHTML =
-      '<div class="workshop-header ws-header">' +
+      '<header class="card ws-hero has-art">' +
+        '<div class="ws-hero-text">' +
+          '<h2 class="ws-hero-title">סדנת תרגול ואימות</h2>' +
+          '<p class="ws-hero-lead">כל תרגילי מפגשים 21 ו-22 עם בדיקה צעד אחר צעד, אימון מהיר, מחולל תרגילים ובודק לשיעורי הבית.</p>' +
+        '</div>' +
+        '<div class="ws-hero-score" id="ws-hero-score" aria-live="polite"></div>' +
+        artHtml('img/st-exam.webp', 'ws-hero-art') +
         '<div class="segmented ws-views" role="tablist">' + VIEWS.map(function (v) {
           return '<button type="button" class="seg-btn" data-view="' + v.key + '">' + v.icon + ' ' + v.he + (v.key === 'curated' ? ' <span class="ws-count">(' + n + ')</span>' : '') + '</button>';
         }).join('') + '</div>' +
-        '<span id="ws-progress-badge" class="badge badge-done"></span>' +
-      '</div>' +
+      '</header>' +
       '<div class="workshop-layout ws-layout">' +
         '<div class="workshop-main-col">' +
           '<section class="ws-panel" data-panel="drill" hidden></section>' +
@@ -337,7 +517,51 @@
     buildRandom($('[data-panel="random"]'));
     buildCustom($('[data-panel="custom"]'));
     buildSide($('.ws-side'));
+    wireArt(root);
+    declareAll();
+    lastStudent = studentKey();
+    if (!subscribed) { subscribed = true; tcall('onChange', [onTrackChange]); }
     updateBadges();
+  }
+
+  // ---- the house-style illustrations (BUILD_NOTES section 11) ----
+  function artHtml(src, cls) {
+    return '<div class="ws-art ' + cls + '"><img src="' + src + '" alt="" loading="lazy" decoding="async" width="520" height="520"></div>';
+  }
+  /** An illustration that fails to load removes itself, its frame, and the layout room kept for it. */
+  function wireArt(host) {
+    $$('.ws-art img', host).forEach(function (img) {
+      const drop = function () {
+        const frame = img.closest('.ws-art');
+        const owner = frame && frame.parentElement;
+        if (frame) frame.remove();
+        if (owner) owner.classList.remove('has-art');
+      };
+      img.addEventListener('error', drop);
+      if (img.complete && img.naturalWidth === 0 && img.getAttribute('src')) drop();
+    });
+  }
+
+  // ---- the tracker: redraw on sign-in / sign-out, refresh the numbers on every score change ----
+  let lastStudent = '', subscribed = false, lightPending = false;
+  function onTrackChange() {
+    if (!root) { updateBadges(); return; }
+    const k = studentKey();
+    if (k !== lastStudent) {
+      lastStudent = k;
+      if (st.currentId) openExercise(st.currentId, false); else renderList();
+      // nothing of the previous person's practice carries over: the drill's counters, and the random exercise
+      // (its wrong answers and hints, and its running number, belong to them)
+      st.drill.streak = 0; st.drill.right = 0; st.drill.total = 0;
+      st.drill.best = Number(store().get(bestKey(), 0)) || 0;
+      if (st.drill.item) nextDrill();
+      if (st.randomEx) newRandom();
+      updateBadges();
+      return;
+    }
+    if (lightPending) return;
+    lightPending = true;
+    global.setTimeout(function () { lightPending = false; renderList(); updateBadges(); }, 0);
   }
 
   function setView(v) {
@@ -360,14 +584,40 @@
 
   function redraw() { redrawAll(); }
 
-  function solvedCount() { return X.EXERCISES.filter(function (e) { return st.solved[e.id]; }).length; }
+  function solvedCount() { return X.EXERCISES.filter(exerciseDone).length; }
+
+  /** The workshop's score of the signed-in student (groups ws21 + ws22, and the free practice). */
+  function workshopScore() {
+    const sum = tcall('summary');
+    const g = (sum && sum.groups) || {};
+    const a = g.ws21 || {}, b = g.ws22 || {}, f = g.free || {};
+    const n = function (v) { return Number(v) || 0; };
+    return { earned: n(a.earned) + n(b.earned), max: n(a.max) + n(b.max), free: n(f.earned) };
+  }
 
   function updateBadges() {
     const n = X.EXERCISES.length, k = solvedCount();
     const t = 'פתרתם ' + k + ' מתוך ' + n;
-    const b = document.getElementById('ws-progress-badge');
-    if (b) b.textContent = t;
-    if (app() && app().setBadge) app().setBadge('workshop', k ? t : 'תרגול עם בדיקה');
+    const box = document.getElementById('ws-hero-score');
+    const who = student();
+    let badge = k ? t : 'תרגול עם בדיקה';
+    if (who) {
+      const sc = workshopScore();
+      if (box) {
+        box.innerHTML = '<span class="ws-score-main"><span class="ws-score-lbl">הניקוד שלכם בסדנה:</span> <strong class="ws-score-num">' + sc.earned + '</strong> מתוך ' + ptsWord(sc.max) + '</span>' +
+          '<span class="ws-score-sub">' + t + ' תרגילים' + (sc.free ? ' · אימון ומחולל: ' + ptsWord(sc.free) : '') + '</span>';
+      }
+      if (sc.max) badge = t + ' · ' + sc.earned + ' / ' + sc.max + " נק'";
+    } else if (box && !(TR() && !TR().preview)) {
+      box.innerHTML = k ? '<span class="ws-score-sub">' + t + ' תרגילים</span>' : '';
+    } else if (box) {
+      box.innerHTML = (k ? '<span class="ws-score-sub">' + t + ' תרגילים</span>' : '') +
+        '<span class="ws-score-sub ws-score-guest">ליד כל סעיף כתוב כמה נקודות הוא שווה. כדי שהניקוד יישמר ויגיע למורה, היכנסו בשם.' +
+          (typeof TR().openSignIn === 'function' ? ' <button type="button" class="ws-link" data-ws="signin">הזדהות</button>' : '') + '</span>';
+      const btn = box.querySelector('[data-ws="signin"]');
+      if (btn) btn.addEventListener('click', function () { tcall('openSignIn'); });
+    }
+    if (app() && app().setBadge) app().setBadge('workshop', badge);
   }
 
   // -----------------------------------------------------------------------------------------------
@@ -419,14 +669,19 @@
     $('.ws-list-count', panel).textContent = '(' + list.length + ')';
     if (!list.length) { host.innerHTML = '<p class="ws-muted ws-empty">אין תרגילים בצירוף הזה. נסו נושא או רמה אחרים.</p>'; return; }
     let lastGroup = '';
+    const who = signedIn();
     host.innerHTML = list.map(function (e) {
+      const done = exerciseDone(e);
+      const sc = who ? exerciseScore(e) : null;
       const group = 'מפגש ' + e.lesson;
       let head = '';
       if (group !== lastGroup) { head = '<div class="ws-list-group">' + group + '</div>'; lastGroup = group; }
-      return head + '<button type="button" role="listitem" class="ws-item' + (e.id === st.currentId ? ' active' : '') + (st.solved[e.id] ? ' solved' : '') + '" data-id="' + e.id + '">' +
-        '<span class="ws-item-mark" aria-hidden="true">' + (st.solved[e.id] ? '✓' : '') + '</span>' +
+      return head + '<button type="button" role="listitem" class="ws-item' + (e.id === st.currentId ? ' active' : '') + (done ? ' solved' : '') + '" data-id="' + e.id + '">' +
+        '<span class="ws-item-mark" aria-hidden="true">' + (done ? '✓' : '') + '</span>' +
         '<span class="ws-item-title">' + esc(e.titleHe) + '</span>' +
-        '<span class="ws-item-meta">' + (e.optional ? '<span class="ws-opt-dot">רשות</span>' : '') + '<span class="ws-lvl">' + e.level + '</span></span></button>';
+        '<span class="ws-item-meta">' + (e.optional ? '<span class="ws-opt-dot">רשות</span>' : '') +
+          (sc && sc.max ? '<span class="ws-item-pts' + (sc.earned ? ' has-pts' : '') + '" dir="ltr" title="' + sc.earned + ' מתוך ' + sc.max + ' נקודות">' + sc.earned + '/' + sc.max + '</span>' : '') +
+          '<span class="ws-lvl">' + e.level + '</span></span></button>';
     }).join('');
     $$('.ws-item', host).forEach(function (b) { b.addEventListener('click', function () { openExercise(b.getAttribute('data-id')); }); });
   }
@@ -440,18 +695,21 @@
     const nav = '<button type="button" class="btn btn-sm" data-act="prev"' + (idx <= 0 ? ' disabled' : '') + '>→ הקודם</button>' +
       '<button type="button" class="btn btn-sm" data-act="next"' + (idx >= all.length - 1 ? ' disabled' : '') + '>הבא ←</button>';
     renderPlayer($('.ws-player', panel), ex, {
+      score: 'curated',
       extraActions: nav,
       onAction: function (a) {
         const j = a === 'prev' ? idx - 1 : idx + 1;
         if (all[j]) { openExercise(all[j].id); scrollToPlayer(); }
       },
       onChange: function (e, states) {
-        if (states.every(function (s) { return s.status === 'solved'; }) && !st.solved[e.id]) {
+        // the device's own "solved" marks are a guest's: a signed-in student's come from the tracker, and
+        // must not show for the next one on this device
+        if (!signedIn() && states.every(function (s) { return s.status === 'solved'; }) && !st.solved[e.id]) {
           st.solved[e.id] = true;
           store().set('ws-solved', st.solved);
-          updateBadges();
-          renderList();
         }
+        updateBadges();
+        renderList();
       }
     });
     renderList();
@@ -488,6 +746,7 @@
     const panel = $('[data-panel="random"]');
     st.randomEx = X.generate(st.randomFam);
     renderPlayer($('.ws-player', panel), st.randomEx, {
+      score: 'random',
       extraActions: '<button type="button" class="btn btn-sm btn-primary" data-act="again">🎲 עוד אחד</button>',
       onAction: function (a) { if (a === 'again') newRandom(); }
     });
@@ -500,8 +759,11 @@
   function buildCustom(panel) {
     panel.innerHTML =
       '<div class="card ws-custom-card">' +
+        '<div class="ws-custom-head has-art"><div class="ws-custom-intro">' +
         '<h3 class="ws-h3">בודקים תרגיל מהמחברת</h3>' +
         '<p class="ws-lead">בחרו את סוג התרגיל והקלידו את הנתונים מדף העבודה או מהספר. תקבלו את הפתרון המלא - נוסחה, הצבה ותוצאה - ואת השרטוט, ותוכלו להשוות לתשובה שלכם.</p>' +
+        '<p class="ws-lead ws-custom-note">הבודק לא נותן ניקוד: הוא לבדיקה עצמית של מה שכבר כתבתם במחברת.</p></div>' +
+        artHtml('img/st-lines.webp', 'ws-custom-art') + '</div>' +
         '<div class="ws-filter-group"><label class="ws-filter-label" for="ws-cfam">סוג התרגיל</label><select id="ws-cfam" class="select-box ws-select">' + familyOptions(st.customFam, false) + '</select></div>' +
         '<div class="ws-fields"></div>' +
         '<div class="ws-custom-actions"><button type="button" class="btn btn-primary" id="ws-solve">פתרו</button>' +
@@ -631,13 +893,14 @@
     $$('#ws-drill-mode .seg-btn', panel).forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-mode') === d.mode); });
     const kind = d.mode === 'mix' ? (Math.random() < 0.5 ? 'model' : 'state') : d.mode;
     d.item = kind === 'model' ? X.drill.model() : X.drill.state();
-    d.step = 0; d.clean = true;
+    d.step = 0; d.clean = true; d.kind = kind; d.wrong = 0; d.picked = []; d.expected = [];
     $('.ws-streak', panel).innerHTML = streakHtml();
     const it = d.item;
     const host = $('.ws-drill-host', panel);
     host.innerHTML =
       '<article class="exercise-card ws-drill-card">' +
-        '<div class="ws-drill-kind">' + (kind === 'model' ? 'איזה מודל, ואיזו נוסחה?' : 'מוליכה או לא?') + '</div>' +
+        '<div class="ws-drill-kind"><span>' + (kind === 'model' ? 'איזה מודל, ואיזו נוסחה?' : 'מוליכה או לא?') + '</span>' +
+          '<span class="ws-pts" id="ws-drill-pts" title="ניסיון אחד: תשובה נכונה מיד שווה נקודה">' + (kind === 'model' ? "1 נק' · ניסיון אחד" : "1 נק' · שני השלבים בניסיון אחד") + '</span></div>' +
         '<div class="ws-ex-grid' + (it.figure ? '' : ' ws-no-fig') + '"><div class="ws-ex-text ws-drill-text">' + para(it.textHe) +
           (kind === 'model' ? '<p class="ws-drill-q">באיזה מודל פותרים, ובאיזו נוסחה?</p>' : '') + '</div>' +
           (it.figure ? '<div class="ws-figs">' + figHtml(it.figure) + '</div>' : '') + '</div>' +
@@ -662,26 +925,41 @@
       btn.addEventListener('click', function () {
         if (row.classList.contains('ws-done')) return;
         const op = step.options[Number(btn.getAttribute('data-opt'))];
+        if (!d.picked[i]) d.picked[i] = plain(op.textHe);
         if (!op.correct) {
-          d.clean = false;
+          d.clean = false; d.wrong++;
           btn.classList.add('wrong'); btn.disabled = true;
           setFeedback(row, 'wrong', op.fbHe);
           return;
         }
         btn.classList.add('correct');
+        d.expected[i] = plain(op.textHe);
         row.classList.add('ws-done'); row.classList.remove('ws-current');
         $$('.mc-option', row).forEach(function (b) { b.disabled = true; });
         setFeedback(row, 'correct', '<strong>' + (d.clean ? 'נכון.' : 'עכשיו נכון.') + '</strong> ' + op.fbHe);
         if (i + 1 < steps.length) { renderDrillStep(host, steps, i + 1); return; }
         d.total++;
-        if (d.clean) { d.right++; d.streak++; if (d.streak > d.best) { d.best = d.streak; store().set('ws-drill-best', d.best); } }
+        if (d.clean) { d.right++; d.streak++; if (d.streak > d.best) { d.best = d.streak; store().set(bestKey(), d.best); } }
         else d.streak = 0;
+        recordDrill(d);
+        const chip = $('#ws-drill-pts', host);
+        if (chip) { chip.textContent = d.clean ? "1 נק'" : "0 נק'"; chip.className = 'ws-pts ' + (d.clean ? 'is-full' : 'is-zero'); }
         $('[data-panel="drill"] .ws-streak').innerHTML = streakHtml();
         const nx = $('#ws-drill-next', host);
         nx.hidden = false;
         nx.focus({ preventScroll: true });
       });
     });
+  }
+
+  /** One answered drill question is one free item: right at once 1, otherwise 0. */
+  function recordDrill(d) {
+    if (!TR()) return;
+    const n = nextRun('drill', function (k) { return 'drill.' + k; });
+    tcall('free', [{ id: 'drill.' + n, group: 'free', pts: S.DRILL_PTS, kind: 'mc',
+      titleHe: 'אימון מהיר · ' + (d.kind === 'model' ? 'איזה מודל ואיזו נוסחה' : 'מוליכה או לא'),
+      skillHe: d.kind === 'model' ? 'בחירת מודל ונוסחה' : 'מוליכה או לא' },
+    { ok: d.clean, wrong: d.wrong, hints: 0, revealed: false, answerText: d.picked.join(' / '), expectedText: d.expected.join(' / ') }]);
   }
 
   // -----------------------------------------------------------------------------------------------
@@ -732,5 +1010,15 @@
     if (global.DiodeApp && global.DiodeApp.register) global.DiodeApp.register('workshop', { mount: mount, show: show, redraw: redraw });
   }
   register();
+
+  // Before the tab is first opened: declare the graded items and keep the home badge in step with the tracker.
+  function init() {
+    st.solved = store().get('ws-solved', {}) || {};
+    declareAll();
+    if (!subscribed && TR()) { subscribed = true; lastStudent = studentKey(); tcall('onChange', [onTrackChange]); }
+    if (signedIn() || solvedCount()) updateBadges();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { global.setTimeout(init, 0); });
+  else global.setTimeout(init, 0);
 
 })(window);

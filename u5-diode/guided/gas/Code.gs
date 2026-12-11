@@ -5,7 +5,8 @@
  * One script and one spreadsheet serve every guided activity; each activity has its own four sheets.
  *
  * Sheets of the LP/HP activity (created by setup, right to left). The AC activity has the same four
- * with " - AC" after the name, and the diode activity (unit U5) with " - דיודה":
+ * with " - AC" after the name, the diode activity (unit U5) with " - דיודה", and the diode lab site
+ * itself (sign-in and scoring in the learn tab and the workshop) with " - דיודה מעבדה":
  *   הגשות        - one row per student attempt (name, phone), updated while the student works; "מצב" turns to "הוגש" at the end
  *   צעדים        - one row per finished step: the answers typed, wrong attempts, hints opened, seconds, points
  *   ניתוח שלבים  - rebuilt: per step, how the class did (first-try success, hints, time). Hardest first inside a station
@@ -26,7 +27,14 @@ const TIME_ZONE = 'Asia/Jerusalem';
 const STATION_COLS = 5;             // the site has five stations; their titles arrive with the data
 
 // Every activity the site may send, and what is added to its sheet names. Anything else is refused.
-const APPS = { 'u4-lp-hp-guided': '', 'u3-ac-guided': ' - AC', 'u5-diode-guided': ' - דיודה' };
+const APPS = { 'u4-lp-hp-guided': '', 'u3-ac-guided': ' - AC', 'u5-diode-guided': ' - דיודה', 'u5-diode-lab': ' - דיודה מעבדה' };
+
+// The lab site holds far more exercises than a student is asked to finish, so its percent is not a grade:
+// a submitted row of such an activity is marked in one neutral colour instead of red / yellow / green.
+const OPEN_ENDED = { 'u5-diode-lab': true };
+// Step ids of one-off practice questions (the lab's quick drill and random generator). Every student gets
+// different ones, so they are kept in צעדים but left out of the per-step analysis.
+const ONE_OFF = /^(drill|rand)\./;
 
 const HEAD = {
   'הגשות': ['עודכן', 'התחלה', 'שם', 'טלפון', 'ניסיון', 'מצב', 'ציון', 'מתוך', 'אחוז', 'שלבים שהושלמו', 'מתוך שלבים', 'רמזים', 'תשובות שגויות',
@@ -170,10 +178,10 @@ function doPost(e) {
         // keep the submitted row as it is
       } else if (at > 0) {
         sub.getRange(at, 1, 1, row.length).setValues([row]);
-        colour_(sub, at, row.length, finished, num_(s.pct));
+        colour_(sub, at, row.length, finished, OPEN_ENDED[app] ? null : num_(s.pct));
       } else {
         sub.appendRow(row);
-        colour_(sub, sub.getLastRow(), row.length, finished, num_(s.pct));
+        colour_(sub, sub.getLastRow(), row.length, finished, OPEN_ENDED[app] ? null : num_(s.pct));
       }
     }
 
@@ -187,8 +195,9 @@ function doPost(e) {
   }
 }
 
+/** White while in progress; when submitted: by percent, or light blue when the percent is not a grade (pct === null). */
 function colour_(sh, rowNo, width, finished, pct) {
-  const c = !finished ? '#ffffff' : pct < WEAK_BELOW ? '#fbe9e7' : pct < GOOD_FROM ? '#fdf2d8' : '#e3f4ea';
+  const c = !finished ? '#ffffff' : pct === null ? '#e8f1fb' : pct < WEAK_BELOW ? '#fbe9e7' : pct < GOOD_FROM ? '#fdf2d8' : '#e3f4ea';
   sh.getRange(rowNo, 1, 1, width).setBackground(c);
 }
 
@@ -207,6 +216,7 @@ function rebuild_(ss, suffix) {
   const bySteps = {}, order = [];
   data.forEach(function (r) {
     const key = r[15];
+    if (ONE_OFF.test(String(key))) return;
     if (!bySteps[key]) { bySteps[key] = { station: r[2], title: r[3], skill: r[4], rows: [] }; order.push(key); }
     bySteps[key].rows.push(r);
   });
@@ -250,6 +260,8 @@ function write_(sh, rows, colour) {
   if (sh.getLastRow() > 1) sh.getRange(2, 1, sh.getLastRow() - 1, width).clearContent().setBackground(null);
   if (!rows.length) return;
   const range = sh.getRange(2, 1, rows.length, rows[0].length);
-  range.setValues(rows);
+  // Names, titles and skills were read back from צעדים, where the sheet hides the apostrophe that kept
+  // them as text. Without this a name such as "=IMAGE(...)" would become a live formula here.
+  range.setValues(rows.map(function (r) { return r.map(function (v) { return typeof v === 'string' ? text_(v) : v; }); }));
   if (colour) range.setBackgrounds(rows.map(function (r) { return r.map(function () { return colour(r); }); }));
 }

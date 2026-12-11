@@ -277,5 +277,41 @@ X.EXERCISES.forEach(function (ex) {
 { const p = X.byId('m21-4').parts.filter(function (q) { return q.id === 'd'; })[0];
   ok('the reverse voltage is accepted with its sign too', X.check(p, '-12').status === 'correct'); }
 
+// ---- 5. Scoring: every graded part has points by the rule of BUILD_NOTES section 10 -------------------
+{
+  const S = X.scoring;
+  const RULE = { 'א': 2, 'ב': 3, 'ג': 4 };
+  const items = S.trackItems();
+  const byId = {};
+  items.forEach(function (it) { ok('track id is unique: ' + it.id, !byId[it.id]); byId[it.id] = it; });
+  X.EXERCISES.forEach(function (ex) {
+    ex.parts.forEach(function (p) {
+      const id = 'ws.' + ex.id + '.' + p.id;
+      const it = byId[id];
+      if (p.kind === 'reveal') { ok('a revealed model answer is not graded: ' + id, !it && S.pointsFor(ex, p) === 0); return; }
+      const want = p.kind === 'mc' ? 2 : RULE[ex.level];
+      ok('points by the rule: ' + id, it && it.pts === want && S.pointsFor(ex, p) === want, it ? it.pts + ' != ' + want : 'not declared');
+      if (!it) return;
+      ok('group of ' + id, it.group === (ex.lesson === 21 ? 'ws21' : 'ws22'), it.group);
+      ok('optional flag of ' + id, it.optional === Boolean(ex.optional));
+      ok('kind of ' + id, it.kind === p.kind);
+      ok('title and skill of ' + id, it.titleHe && !/[<>]/.test(it.titleHe) && it.skillHe && !/—|–/.test(it.titleHe));
+    });
+  });
+  ok('scoring rule: first try', S.earnedFor(3, 0, 0, false) === 3);
+  ok('scoring rule: one wrong, one hint', S.earnedFor(4, 1, 1, false) === 2);
+  ok('scoring rule: at least 1 when solved', S.earnedFor(2, 3, 2, false) === 1);
+  ok('scoring rule: revealed is 0', S.earnedFor(4, 0, 0, true) === 0);
+  ok('zener exercises are optional', items.filter(function (it) { return /m22-(z13|13|h5)\./.test(it.id); }).every(function (it) { return it.optional; }));
+  // totals per group, for the teacher's guide
+  ['ws21', 'ws22'].forEach(function (g) {
+    const all = items.filter(function (it) { return it.group === g; });
+    const req = all.filter(function (it) { return !it.optional; });
+    const sum = function (a) { return a.reduce(function (s, it) { return s + it.pts; }, 0); };
+    console.log('  ' + g + ': ' + req.length + ' items, max ' + sum(req) + ' points' +
+      (all.length !== req.length ? '  (with the optional items: ' + all.length + ' items, ' + sum(all) + ' points)' : '  (no optional items)'));
+  });
+}
+
 console.log((failed ? 'FAILED ' : 'OK ') + passed + ' passed, ' + failed + ' failed');
 process.exit(failed ? 1 : 0);

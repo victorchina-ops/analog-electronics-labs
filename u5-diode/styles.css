@@ -2369,44 +2369,326 @@ input[type="range"] {
   }
 }
 
-/* Home hero with the unit's illustration: text on the reading side, the picture fading in beside it. */
-.u5-home-hero {
-  display: grid;
-  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
-  align-items: stretch;
-  padding: 0;
+/* ==============================================================================================
+   Home: the illustrated cover, the three illustrated entry cards, the route of the stations
+   ============================================================================================== */
+
+/* The cover: the workbench illustration across the whole width; the title sits on the reading side
+   over a paper-coloured veil, the lit lamp and the power supply stay clear on the other side. */
+.u5-cover {
+  --cover-veil: 255, 250, 238;
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  min-height: 340px;
+  margin-bottom: 1.25rem;
+  border-radius: 18px;
   overflow: hidden;
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow);
+  background: #f4e7cb;
+}
+
+[data-theme="dark"] .u5-cover { --cover-veil: 12, 19, 36; background: #0c1324; }
+
+.u5-cover-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 0% 72%;
+  z-index: 0;
+}
+
+.u5-cover-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(to left,
+    rgba(var(--cover-veil), 0.97) 0%,
+    rgba(var(--cover-veil), 0.95) 38%,
+    rgba(var(--cover-veil), 0.72) 47%,
+    rgba(var(--cover-veil), 0.24) 56%,
+    rgba(var(--cover-veil), 0) 64%);
+}
+
+.u5-cover-text {
+  position: relative;
+  z-index: 2;
+  width: min(46%, 590px);
+  padding: 2rem 2.3rem;
   text-align: right;
 }
 
-.u5-home-hero .u5-hero-text {
-  padding: 1.6rem 1.7rem;
-  align-self: center;
+.u5-cover .mod-badge { font-family: var(--font-sans); letter-spacing: 0; font-size: 0.82rem; font-weight: 700; }
+
+.u5-cover-text h2 {
+  margin: 0.75rem 0 0.55rem;
+  font-size: clamp(1.55rem, 2.3vw, 2.15rem);
+  line-height: 1.22;
+  font-weight: 800;
+  color: var(--fg);
+  text-wrap: balance;
 }
 
-.u5-home-hero .u5-hero-text p { margin-inline: 0; max-width: 46rem; }
-
-.u5-home-hero .u5-hero-art {
-  width: 100%;
-  height: 100%;
-  min-height: 200px;
-  max-height: 250px;
-  object-fit: cover;
-  object-position: 35% 55%;
-  -webkit-mask-image: linear-gradient(to right, #000 58%, transparent 100%);
-  mask-image: linear-gradient(to right, #000 58%, transparent 100%);
+.u5-cover-text p {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.6;
+  color: var(--fg);
+  opacity: 0.82;
 }
 
-[data-theme="dark"] .u5-home-hero .u5-hero-art { opacity: 0.9; }
+.u5-cover-steps {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  margin-top: 1.05rem;
+}
 
-@media (max-width: 860px) {
-  .u5-home-hero { grid-template-columns: 1fr; text-align: center; }
-  .u5-home-hero .u5-hero-art {
-    order: -1;
-    min-height: 0;
-    height: 140px;
-    -webkit-mask-image: linear-gradient(to bottom, #000 60%, transparent 100%);
-    mask-image: linear-gradient(to bottom, #000 60%, transparent 100%);
+.u5-cover-step {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.38rem 0.85rem 0.38rem 0.95rem;
+  border-radius: 999px;
+  border: 1.5px solid var(--border-strong);
+  background: var(--card);
+  color: var(--fg);
+  font-family: var(--font-sans);
+  font-size: 0.95rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.u5-cover-step b {
+  display: inline-grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 50%;
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  color: #fff;
+  background: var(--lp-color);
+}
+
+.u5-cover-step[data-cover-go="lab"] b { background: var(--accent); }
+.u5-cover-step[data-cover-go="workshop"] b { background: var(--warn); }
+
+.u5-cover-step:hover,
+.u5-cover-step:focus-visible {
+  transform: translateY(-2px);
+  border-color: var(--accent);
+  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.14);
+  outline: none;
+}
+
+.u5-cover-arrow { color: var(--muted); font-weight: 800; }
+
+.u5-cover-greet {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.7rem;
+  margin-top: 1rem;
+  padding: 0.45rem 0.9rem;
+  border-radius: 12px;
+  border: 1px solid var(--border-strong);
+  border-inline-start: 4px solid var(--c-q);
+  background: var(--card);
+  font-size: 0.95rem;
+}
+
+.u5-cover-greet[hidden] { display: none; }
+.u5-greet-name { font-weight: 800; color: var(--fg); }
+.u5-greet-score { color: var(--muted); }
+.u5-greet-score b { color: var(--fg); font-family: var(--font-mono); }
+
+/* without the picture the cover is a plain titled card */
+.u5-cover.no-art { min-height: 0; background: var(--card); }
+.u5-cover.no-art .u5-cover-scrim { display: none; }
+.u5-cover.no-art .u5-cover-text { width: 100%; }
+
+/* --- the three cards: a large illustration on a sheet of paper at the top of each card --- */
+.u5-card-media {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 196px;
+  margin: -1.35rem -1.35rem 1rem;
+  border-radius: 13px 13px 0 0;
+  border-bottom: 1px solid var(--border);
+  overflow: hidden;
+  background:
+    radial-gradient(120% 90% at 50% 108%, var(--media-tint, rgba(245, 158, 11, 0.16)), transparent 62%),
+    #fffdf8;
+}
+
+.card-intro .u5-card-media { --media-tint: rgba(13, 148, 136, 0.15); }
+.card-lab .u5-card-media { --media-tint: rgba(37, 99, 235, 0.13); }
+.card-workshop .u5-card-media { --media-tint: rgba(234, 136, 12, 0.17); }
+
+.u5-card-media img {
+  height: 176px;
+  width: auto;
+  max-width: 88%;
+  object-fit: contain;
+  mix-blend-mode: multiply;
+  transition: transform 0.35s ease;
+}
+
+.home-card:hover .u5-card-media img,
+.home-card:focus-visible .u5-card-media img { transform: scale(1.045); }
+
+.home-card .u5-card-schematic { margin: 0 0 0.9rem; }
+.home-card .home-card-top { margin-bottom: 0.6rem; }
+
+/* --- the route of the eight learning stations --- */
+.u5-route { margin-top: 1.25rem; padding: 1.15rem 1.25rem 1.25rem; }
+.u5-route[hidden] { display: none; }
+
+.u5-route-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.3rem 1rem;
+  margin-bottom: 0.95rem;
+}
+
+.u5-route-head h3 { margin: 0; font-size: 1.08rem; font-weight: 800; color: var(--fg); }
+.u5-route-sub { font-size: 0.85rem; color: var(--muted); }
+
+.u5-route-track {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+/* the dashed road that joins the stops */
+.u5-route-track::before {
+  content: "";
+  position: absolute;
+  top: 58px;
+  inset-inline: 6%;
+  border-top: 3px dashed var(--border-strong);
+  z-index: 0;
+}
+
+.u5-stop {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.12rem;
+  padding: 0 0.15rem 0.3rem;
+  border: 0;
+  background: none;
+  color: var(--fg);
+  font-family: var(--font-sans);
+  cursor: pointer;
+  text-align: center;
+}
+
+.u5-stop-art {
+  display: grid;
+  place-items: center;
+  width: 116px;
+  height: 116px;
+  border-radius: 50%;
+  border: 2.5px solid var(--border-strong);
+  background: #fffdf8;
+  overflow: hidden;
+  box-shadow: 0 3px 10px rgba(15, 23, 42, 0.1);
+  transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.u5-stop-art img { width: 82%; height: 82%; object-fit: contain; }
+.u5-stop-art.no-art { background: var(--card-soft); }
+.u5-stop.is-optional .u5-stop-art { border-style: dashed; }
+
+.u5-stop:hover .u5-stop-art,
+.u5-stop:focus-visible .u5-stop-art {
+  transform: translateY(-4px) scale(1.04);
+  border-color: var(--u5-color);
+  box-shadow: 0 10px 22px rgba(15, 23, 42, 0.18);
+}
+
+.u5-stop:focus-visible { outline: none; }
+
+.u5-stop-num {
+  display: inline-grid;
+  place-items: center;
+  width: 1.6rem;
+  height: 1.6rem;
+  margin-top: -0.95rem;
+  border-radius: 50%;
+  border: 2px solid var(--card);
+  background: var(--u5-color);
+  color: #fff;
+  font-family: var(--font-mono);
+  font-size: 0.84rem;
+  font-weight: 800;
+  z-index: 1;
+}
+
+.u5-stop:nth-child(n+6) .u5-stop-num { background: var(--c-rd); }
+.u5-stop-name { font-size: 0.9rem; font-weight: 800; line-height: 1.25; }
+.u5-stop-meet { font-size: 0.76rem; color: var(--muted); }
+
+@media (max-width: 1180px) {
+  .u5-cover-arrow { display: none; }
+  .u5-stop-art { width: 96px; height: 96px; }
+  .u5-route-track::before { top: 48px; }
+}
+
+@media (max-width: 960px) {
+  .u5-cover { min-height: 300px; }
+  .u5-cover-text { width: min(58%, 520px); padding: 1.5rem 1.5rem; }
+  .u5-cover-scrim {
+    background: linear-gradient(to left,
+      rgba(var(--cover-veil), 0.97) 0%,
+      rgba(var(--cover-veil), 0.95) 50%,
+      rgba(var(--cover-veil), 0.5) 62%,
+      rgba(var(--cover-veil), 0) 76%);
   }
-  .u5-home-hero .u5-hero-text { padding: 0.6rem 1.1rem 1.4rem; }
+  .u5-route-track { grid-template-columns: repeat(4, minmax(0, 1fr)); row-gap: 1rem; }
+  .u5-route-track::before { display: none; }
+  .u5-card-media { height: 210px; }
+  .u5-card-media img { height: 188px; }
+}
+
+/* phone: the picture on top, the title under it */
+@media (max-width: 680px) {
+  .u5-cover { display: block; min-height: 0; background: var(--card); }
+  .u5-cover-art {
+    position: static;
+    display: block;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    object-position: 8% 78%;
+  }
+  .u5-cover-scrim { display: none; }
+  .u5-cover-text { width: 100%; padding: 1rem 1.05rem 1.2rem; }
+  .u5-cover-text h2 { font-size: 1.4rem; margin-top: 0.6rem; }
+  .u5-cover-text p { font-size: 0.94rem; }
+  .u5-cover-steps { gap: 0.3rem; flex-wrap: nowrap; }
+  .u5-cover-step { font-size: 0.84rem; padding: 0.26rem 0.5rem 0.26rem 0.6rem; gap: 0.32rem; white-space: nowrap; }
+  .u5-cover-step b { width: 1.3rem; height: 1.3rem; font-size: 0.78rem; }
+  .u5-cover-arrow { display: none; }
+  .u5-card-media { height: 180px; }
+  .u5-card-media img { height: 160px; }
+  .u5-route { padding: 0.95rem 0.7rem 1rem; }
+  .u5-route-track { gap: 0.9rem 0.25rem; }
+  .u5-stop-art { width: 74px; height: 74px; border-width: 2px; }
+  .u5-stop-num { width: 1.4rem; height: 1.4rem; font-size: 0.76rem; margin-top: -0.8rem; }
+  .u5-stop-name { font-size: 0.78rem; }
+  .u5-stop-meet { font-size: 0.7rem; }
 }

@@ -615,9 +615,11 @@
     root = r;
     root.classList.add('lab-root');
     root.innerHTML =
-      '<div class="card lab-top">' +
+      '<div class="card lab-top has-art">' +
         '<div class="lab-top-text"><h2>מעבדת הדיודה</h2>' +
-          '<p>משנים את המעגל ורואים מיד מה קורה בתוך הדיודה, לאן הולך מתח המקור, ואיפה קו העבודה פוגש את האופיין.</p></div>' +
+          '<p>משנים את המעגל ורואים מיד מה קורה בתוך הדיודה, לאן הולך מתח המקור, ואיפה קו העבודה פוגש את האופיין.</p>' +
+          '<p class="lab-top-cap">כמו על מסך של סקופ: האופיין שטוח עד מתח הסף, ואז עולה.</p></div>' +
+        '<div class="lab-top-art"><img src="img/st-curve.webp" alt="" loading="lazy" decoding="async" width="520" height="520"></div>' +
         '<div class="segmented lab-modes" role="tablist">' +
           '<button type="button" class="seg-btn" data-mode="series" role="tab">דיודה במעגל טורי</button>' +
           '<button type="button" class="seg-btn" data-mode="led" role="tab">נורית ' + T('LED') + ' בענף</button>' +
@@ -629,6 +631,12 @@
       '<section class="lab-mode" data-pane="zener" hidden>' + zenerHtml() + '</section>';
 
     qa('[data-ref]').forEach(function (el) { ui[el.dataset.ref] = el; });
+    const art = q('.lab-top-art img');            // the header's drawing removes itself (and its frame) on error
+    if (art) {
+      const dropArt = function () { const top = q('.lab-top'); if (art.parentElement) art.parentElement.remove(); if (top) top.classList.remove('has-art'); };
+      art.addEventListener('error', dropArt);
+      if (art.complete && art.naturalWidth === 0) dropArt();
+    }
     buildSeriesFields();
     buildLedFields();
     buildZenerFields();
