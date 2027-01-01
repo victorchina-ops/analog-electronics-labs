@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>מעבדת הטרנזיסטור ב-DC - נקודת עבודה ומתג (יחידה U6)</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='9' fill='%23be185d'/%3E%3Cg fill='none' stroke='%23fff' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 8V32 M14 15L27 7V2 M14 25L27 33V38 M4 20H14 M27 33L20 32 M27 33L24 27'/%3E%3C/g%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="visuals.css">
+  <link rel="stylesheet" href="learn.css">
+  <link rel="stylesheet" href="lab.css">
+  <link rel="stylesheet" href="workshop.css">
+  <link rel="stylesheet" href="track.css">
+  <script defer src="engine.js"></script>
+  <script defer src="visuals.js"></script>
+  <script defer src="content.js"></script>
+  <script defer src="exercises.js"></script>
+  <script defer src="app.js"></script>
+  <script defer src="guided/config.js"></script>
+  <script defer src="track.js"></script>
+  <script defer src="learn.js"></script>
+  <script defer src="lab.js"></script>
+  <script defer src="workshop.js"></script>
+</head>
+<body class="u5">
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand" id="brand-home-trigger" role="button" tabindex="0" title="חזרה למסך הראשי">
+        <div class="brand-icon u5-brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 40 40" width="30" height="30"><g fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 8V32 M14 15L27 7V2 M14 25L27 33V38 M4 20H14 M27 33L20 32 M27 33L24 27"/></g></svg>
+        </div>
+        <div>
+          <h1 class="brand-title">מעבדת הטרנזיסטור ב-<bdi dir="ltr" class="ltr-term">DC</bdi> - נקודת עבודה ומתג</h1>
+          <p class="brand-sub">יחידה <bdi dir="ltr" class="ltr-term">U6</bdi> · אלקטרוניקה תקבילית כיתה י"א · שאלון <bdi dir="ltr" class="ltr-term">815381</bdi></p>
+        </div>
+      </div>
+
+      <nav class="main-nav" aria-label="ניווט ראשי">
+        <button class="nav-btn home-nav-btn active" data-tab="home" title="מסך בחירת הפרקים הראשי">🏠 ראשי</button>
+        <button class="nav-btn" data-tab="learn"><span class="nav-num" dir="ltr">1</span> 📚 <span class="lbl-long">לומדים את היחידה</span><span class="lbl-short">לומדים</span></button>
+        <button class="nav-btn" data-tab="lab"><span class="nav-num" dir="ltr">2</span> 🔬 <span class="lbl-long">מעבדת חקר וסימולציה</span><span class="lbl-short">מעבדה</span></button>
+        <button class="nav-btn" data-tab="workshop"><span class="nav-num" dir="ltr">3</span> ✍️ <span class="lbl-long">סדנת תרגול ואימות</span><span class="lbl-short">תרגול</span></button>
+      </nav>
+
+      <div class="header-actions">
+        <!-- the signed-in student, the score and the sync state (track.js fills it) -->
+        <div id="track-chip" class="track-chip-host"></div>
+        <a class="btn" href="../" style="text-decoration:none;">📚 <span class="lbl-long">כל היחידות</span><span class="lbl-short">יחידות</span></a>
+        <button id="btn-open-formulas" class="btn">📄 <span class="lbl-long">דף נוסחאות ומחשבונים</span><span class="lbl-short">נוסחאות</span></button>
+        <button id="btn-toggle-theme" class="btn" title="החלף בין מצב כיתה בהיר למצב כהה">🌙 מצב כהה</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-container">
+    <!-- ================================================================
+         HOME: three entry cards
+         ================================================================ -->
+    <section id="tab-home" class="tab-panel active">
+      <!-- the cover: the unit's illustration across the whole width, the title on the reading side -->
+      <div class="u5-cover u6-cover">
+        <div class="u6-cover-art" data-viz="cover" aria-hidden="true"></div>
+        <div class="u5-cover-text">
+          <span class="mod-badge" dir="rtl"><span class="led-dot lp"></span>יחידה <bdi dir="ltr" class="ltr-term">U6</bdi> · אלקטרוניקה תקבילית י"א</span>
+          <h2>הטרנזיסטור: זרם קטן ששולט בזרם גדול</h2>
+          <p>שלושה חלקים, לפי הסדר: לומדים תחנה אחרי תחנה, מנסים הכול במעבדה החיה, ואז מתרגלים עם בדיקה מיידית. הפעילות המודרכת נפתחת בדף נפרד, ויש בה משימה אישית.</p>
+          <div class="u5-cover-steps">
+            <button type="button" class="u5-cover-step" data-cover-go="learn"><b dir="ltr">1</b>לומדים</button>
+            <span class="u5-cover-arrow" aria-hidden="true">←</span>
+            <button type="button" class="u5-cover-step" data-cover-go="lab"><b dir="ltr">2</b>מנסים</button>
+            <span class="u5-cover-arrow" aria-hidden="true">←</span>
+            <button type="button" class="u5-cover-step" data-cover-go="workshop"><b dir="ltr">3</b>מתרגלים</button>
+          </div>
+          <a class="btn btn-primary u6-guided" href="guided.html">📝 לפעילות המודרכת עם הציון</a>
+          <!-- who is signed in and the score so far (app.js fills it from BjtTrack) -->
+          <div id="home-greet" class="u5-cover-greet" hidden></div>
+        </div>
+      </div>
+
+      <div class="home-cards-grid">
+        <!-- 1: learn -->
+        <div class="home-card card-intro" data-launch-tab="learn" role="button" tabindex="0">
+          <div class="home-card-top">
+            <span class="home-step-pill" dir="ltr">01 · LEARN</span>
+            <span id="home-badge-learn" class="badge badge-lp">8 תחנות לימוד</span>
+          </div>
+          <h3>📚 לומדים את היחידה</h3>
+          <p>שלוש הרגליים, הזרמים, שלושת המצבים, שני החוגים, קו העבודה, רוויה, מתג לנורית, והתוספות שחוזרות בבגרות.</p>
+          <div class="home-preview-box u6-card-viz" data-viz="learn" aria-hidden="true">
+          </div>
+          <div class="home-chips">
+            <button type="button" class="home-chip" data-home-go="learn" data-station="s3">שלושת המצבים</button>
+            <button type="button" class="home-chip" data-home-go="learn" data-station="s4">נקודת העבודה</button>
+            <button type="button" class="home-chip" data-home-go="learn" data-station="s5">קו העבודה</button>
+            <button type="button" class="home-chip" data-home-go="learn" data-station="s6">רוויה</button>
+            <button type="button" class="home-chip" data-home-go="learn" data-station="s7">מתג ונורית</button>
+            <button type="button" class="home-chip" data-home-go="learn" data-station="s8">תוספות הבגרות</button>
+          </div>
+          <span class="home-cta-btn">כניסה ללימוד היחידה ←</span>
+        </div>
+
+        <!-- 2: live lab -->
+        <div class="home-card card-lab" data-launch-tab="lab" role="button" tabindex="0">
+          <div class="home-card-top">
+            <span class="home-step-pill" dir="ltr">02 · LIVE LAB</span>
+            <span class="badge badge-accent" dir="ltr">IB · IC · VCE</span>
+          </div>
+          <h3>🔬 מעבדת חקר וסימולציה</h3>
+          <p>מעגל חי עם גרף לידו. משנים נגד, ספק או הגבר, ורואים את נקודת העבודה זזה על הקו עד לרוויה או לקיטעון.</p>
+          <div class="home-preview-box u6-card-viz" data-viz="lab" aria-hidden="true">
+          </div>
+          <div class="home-chips">
+            <button type="button" class="home-chip" data-home-go="lab" data-mode="bias">נקודת עבודה</button>
+            <button type="button" class="home-chip" data-home-go="lab" data-mode="switch">מתג ונורית</button>
+            <button type="button" class="home-chip" data-home-go="lab" data-mode="re">נגד באמיטר ושני נגדים</button>
+          </div>
+          <span class="home-cta-btn">כניסה למעבדת החקר ←</span>
+        </div>
+
+        <!-- 3: workshop -->
+        <div class="home-card card-workshop" data-launch-tab="workshop" role="button" tabindex="0">
+          <div class="home-card-top">
+            <span class="home-step-pill" dir="ltr">03 · WORKSHOP</span>
+            <span id="home-badge-workshop" class="badge badge-done">תרגול עם בדיקה</span>
+          </div>
+          <h3>✍️ סדנת תרגול ואימות</h3>
+          <p>תרגילי מפגשים 26 עד 29 ושאלות בגרות, עם בדיקה בשלבים שמזהה טעויות נפוצות. גם אימון מהיר ומחולל תרגילים.</p>
+          <div class="home-preview-box u6-card-viz" data-viz="workshop" aria-hidden="true">
+          </div>
+          <div class="home-chips">
+            <button type="button" class="home-chip" data-home-go="workshop" data-view="drill">🎯 אימון מהיר</button>
+            <button type="button" class="home-chip" data-home-go="workshop" data-view="curated">📋 תרגילי היחידה</button>
+            <button type="button" class="home-chip" data-home-go="workshop" data-view="random">🎲 מחולל אקראי</button>
+            <button type="button" class="home-chip" data-home-go="workshop" data-view="custom">🔍 בודק שיעורי בית</button>
+          </div>
+          <span class="home-cta-btn">כניסה לסדנת התרגול ←</span>
+        </div>
+      </div>
+
+      <!-- the eight learning stations as an route (app.js builds it from content.js) -->
+      <div class="card u5-route" id="home-route" hidden>
+        <div class="u5-route-head">
+          <h3>מסלול הלימוד: שמונה תחנות, כל אחת ברעיון אחד</h3>
+          <span class="u5-route-sub">לחיצה על תחנה פותחת אותה</span>
+        </div>
+        <div class="u5-route-track" id="home-route-track"></div>
+      </div>
+
+      <div class="card u5-colour-key" aria-label="מקרא הצבעים של היחידה">
+        <strong>הצבעים קבועים בכל האתר, כמו בשיעור:</strong>
+        <span class="u5-key"><i style="background:var(--vz-b)"></i>הבסיס וחוג הבסיס</span>
+        <span class="u5-key"><i style="background:var(--vz-c)"></i>הקולט, חוג הקולט וקו העבודה</span>
+        <span class="u5-key"><i style="background:var(--vz-e)"></i>האמיטר</span>
+        <span class="u5-key"><i style="background:var(--vz-src)"></i>מתחים קבועים: <bdi dir="ltr" class="ltr-term">0.7V</bdi>, דיודה, נורית</span>
+        <span class="u5-key"><i style="background:var(--vz-q)"></i>נקודת העבודה <bdi dir="ltr" class="ltr-term">Q</bdi></span>
+      </div>
+    </section>
+
+    <!-- The three tabs build themselves into these mount points (learn.js, lab.js, workshop.js) -->
+    <section id="tab-learn" class="tab-panel"><div id="learn-root"></div></section>
+    <section id="tab-lab" class="tab-panel"><div id="lab-root"></div></section>
+    <section id="tab-workshop" class="tab-panel"><div id="workshop-root"></div></section>
+  </main>
+
+  <!-- ================================================================
+       Slide-over formula sheet and small calculators
+       ================================================================ -->
+  <div id="drawer-backdrop" class="drawer-backdrop"></div>
+  <aside id="formula-drawer" class="formula-drawer" aria-label="דף נוסחאות ומחשבוני עזר">
+    <div class="drawer-head">
+      <div>
+        <h2 style="margin:0; font-size:1.1rem;">📄 דף נוסחאות - הטרנזיסטור ב-<bdi dir="ltr" class="ltr-term">DC</bdi> (יחידה <bdi dir="ltr" class="ltr-term">U6</bdi>)</h2>
+        <p style="margin:0; font-size:0.82rem; color:var(--muted);">הנוסחאות של היחידה, לפי סדר העבודה · שאלון <bdi dir="ltr" class="ltr-term">815381</bdi></p>
+      </div>
+      <button id="btn-close-formulas" class="btn btn-sm">✕ סגור</button>
+    </div>
+    <div class="drawer-body">
+      <div id="formula-tables-host"></div>
+      <div class="card" style="background:var(--card-soft);">
+        <h3 style="margin-top:0; font-size:0.98rem;">מחשבוני עזר מהירים</h3>
+        <div id="aux-calc-host" class="aux-calc-grid"></div>
+      </div>
+    </div>
+  </aside>
+</body>
+</html>

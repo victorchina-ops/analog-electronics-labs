@@ -1,0 +1,11 @@
+/* guided/sim-transistor.css - the simulator panel of the transistor activity */
+.tg-fig { margin: 0 0 8px; }
+.tg-sliders { display: grid; gap: 6px; margin: 6px 0; }
+.tg-row { display: grid; grid-template-columns: 44px 1fr 92px; gap: 10px; align-items: center; direction: ltr; }
+.tg-row b { font-family: 'JetBrains Mono', Consolas, monospace; }
+.tg-row output { font-family: 'JetBrains Mono', Consolas, monospace; font-weight: 700; text-align: right; }
+.tg-row.locked { opacity: .55; }
+.tg-row input { width: 100%; min-height: 32px; }
+.tg-state { text-align: center; font-weight: 700; margin: 4px 0 8px; }
+.opt .vz { max-width: 250px; }
+.body .vz, .d-body .vz { max-width: 420px; }
