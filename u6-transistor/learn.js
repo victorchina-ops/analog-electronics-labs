@@ -1019,7 +1019,18 @@
 
   // ---------------------------------------------------------------------------------------------
   // The route strip and opening a station
+  // (ART_CAPTIONS: one line that ties each station's illustration to its idea)
   // ---------------------------------------------------------------------------------------------
+  const ART_CAPTIONS = {
+    s1: 'זרם מים דק בצד פותח ברז גדול: כך זרם הבסיס פותח את הדרך לזרם הקולט.',
+    s2: 'נחל דק ונהר רחב מתאחדים: זרם האמיטר הוא הסכום של זרם הבסיס וזרם הקולט.',
+    s3: 'שלושה שערים: סגור, פתוח חלקית ופתוח עד הסוף. כך נראים קיטעון, פעיל ורוויה.',
+    s4: 'שני מסלולים נפרדים עם קטע אחד משותף: חוג הבסיס, חוג הקולט, והאמיטר ששייך לשניהם.',
+    s5: 'הסיכה נעוצה בנקודת העבודה: המקום שבו קו העבודה פוגש את האופיין.',
+    s6: 'ממשיכים לפתוח את הברז, אבל הזרם כבר במקסימום: זו רוויה.',
+    s7: 'הטרנזיסטור במקום מתג קיר: זרם קטן בבסיס מדליק את הנורית.',
+    s8: 'שלושה תאים בארגז: דיודה, נגד באמיטר, ושני נגדים בבסיס.'
+  };
   function buildRoute() {
     routeEl = mk('div', 'journey-shell lrn-route');
     routeEl.innerHTML =
@@ -1048,6 +1059,7 @@
       b.setAttribute('role', 'tab');
       const th = mk('span', 'lrn-thumb', s.thumb(V()));      // the stop's picture: a small drawing
       th.setAttribute('aria-hidden', 'true');
+      V().loadArt(s.img, function (im) { im.className = 'lrn-thumb-img'; th.replaceChildren(im); });
       b.classList.add('has-thumb');
       b.querySelector('.lrn-stop-top').insertBefore(th, b.querySelector('.lrn-stop-meta'));
       track.appendChild(b);
@@ -1088,6 +1100,15 @@
         (meta.optional ? '<p class="lrn-opt-note"><strong>חומר רשות:</strong> הנושא הזה לא נכלל בבוחן היחידה, ולא נשאל בשאלון <bdi dir="ltr" class="ltr-term">815381</bdi> בשנים האחרונות. אפשר לדלג עליו, או ללמוד אותו כהעשרה.</p>' : '') +
         '<nav class="lrn-toc" aria-label="חלקי התחנה"></nav>' +
       '</div>';
+    V().loadArt(meta.img, function (im) {             // the station's illustration; without the file the head stays as it is
+      const fig = mk('div', 'lrn-art');
+      fig.setAttribute('aria-hidden', 'true');
+      im.className = 'lrn-art-img';
+      fig.appendChild(im);
+      head.appendChild(fig);
+      head.classList.add('has-art');
+      head.querySelector('.lrn-title').insertAdjacentElement('afterend', mk('p', 'lrn-art-cap', ART_CAPTIONS[id]));
+    });
     section.appendChild(head);
     const S = makeS(id, section);
     built[id] = S;

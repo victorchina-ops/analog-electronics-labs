@@ -30,3 +30,8 @@ node tools/test_track.js       כללי הניקוד
 python3 tools/smoke_site.py    מעבר בדפדפן על כל האתר, במחשב ובטלפון, עם תשובות שחושבו ביד
 python3 tools/smoke_track.py   הזדהות ורישום מול Code.gs האמיתי (דורש שרת ו-gas_sim, ראו בתוך הקובץ)
 ```
+
+## Illustrations
+
+`img/` holds the cover, one picture per learning station (`img` in `content.js`) and the lab and workshop cards. They load through
+`BjtVisuals.loadArt`; while a file is missing, the SVG drawing stays in its place. Circuit diagrams are never pictures: they come from `visuals.js`.

@@ -285,7 +285,16 @@
     return svg(460, 100, o, 'VCE test');
   }
 
-  const api = { circuit: circuit, spec: spec, fromCfg: fromCfg, graph: graph, graphOf: graphOf, symbol: symbol, inside: inside, tap: tap, pulse: pulse, vceTest: vceTest };
+  /** Loads the illustration img/<name>.webp and hands the <img> to use(im). A missing file is ignored. */
+  function loadArt(name, use) {
+    const im = document.createElement('img');
+    im.alt = '';
+    im.decoding = 'async';
+    im.addEventListener('load', function () { use(im); }, { once: true });
+    im.src = 'img/' + name + '.webp';
+  }
+
+  const api = { loadArt: loadArt, circuit: circuit, spec: spec, fromCfg: fromCfg, graph: graph, graphOf: graphOf, symbol: symbol, inside: inside, tap: tap, pulse: pulse, vceTest: vceTest };
   global.BjtVisuals = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

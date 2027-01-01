@@ -8,14 +8,14 @@
 
   // Ids are used by the home chips, by BjtApp.go('learn', { station }) and by learn.js. thumb: a small drawing (BjtVisuals).
   const LEARN_STATIONS = [
-    { id: 's1', titleHe: 'שלוש רגליים וברז אחד', shortHe: 'שלוש רגליים', formula: 'B · C · E', meeting: 26, thumb: function (v) { return v.tap(0.6); } },
-    { id: 's2', titleHe: 'הזרמים וההגבר', shortHe: 'הזרמים', formula: 'IC = β · IB', meeting: 26, thumb: function (v) { return v.symbol({}); } },
-    { id: 's3', titleHe: 'קיטעון, פעיל ורוויה', shortHe: 'שלושת המצבים', formula: 'VCE = 0.2V ?', meeting: 26, thumb: function (v) { return v.inside('active'); } },
-    { id: 's4', titleHe: 'שני חוגים וארבעה צעדים', shortHe: 'נקודת העבודה', formula: 'IB → IC → VCE', meeting: 26, thumb: function (v) { return v.circuit({ loop: 'both' }); } },
-    { id: 's5', titleHe: 'קו העבודה ומשפחת האופיינים', shortHe: 'קו העבודה', formula: 'A = VCC / RC', meeting: 27, thumb: function (v) { return v.graph({ vMax: 12, iMax: 6, beta: 100, curves: [0.01, 0.02, 0.03, 0.04], line: { V: 10, I: 5 }, Q: { V: 4, I: 3, label: ' ' }, labels: false, noX: true, noY: true }); } },
-    { id: 's6', titleHe: 'מה מזיז את הנקודה, ומתי רוויה', shortHe: 'הזזת Q ורוויה', formula: 'β·IB > ICmax ?', meeting: 27, thumb: function (v) { return v.inside('sat'); } },
-    { id: 's7', titleHe: 'הטרנזיסטור כמתג', shortHe: 'מתג ונורית', formula: 'RB(max)', meeting: 28, thumb: function (v) { return v.circuit({ vi: true, led: true, lit: 1, vo: true }); } },
-    { id: 's8', titleHe: 'התוספות של הבגרות', shortHe: 'תוספות הבגרות', formula: 'VD · RE · R2', meeting: 29, thumb: function (v) { return v.circuit({ re: true, r2: true }); } }
+    { id: 's1', img: 'st-tap', titleHe: 'שלוש רגליים וברז אחד', shortHe: 'שלוש רגליים', formula: 'B · C · E', meeting: 26, thumb: function (v) { return v.tap(0.6); } },
+    { id: 's2', img: 'st-rivers', titleHe: 'הזרמים וההגבר', shortHe: 'הזרמים', formula: 'IC = β · IB', meeting: 26, thumb: function (v) { return v.symbol({}); } },
+    { id: 's3', img: 'st-gates', titleHe: 'קיטעון, פעיל ורוויה', shortHe: 'שלושת המצבים', formula: 'VCE = 0.2V ?', meeting: 26, thumb: function (v) { return v.inside('active'); } },
+    { id: 's4', img: 'st-loops', titleHe: 'שני חוגים וארבעה צעדים', shortHe: 'נקודת העבודה', formula: 'IB → IC → VCE', meeting: 26, thumb: function (v) { return v.circuit({ loop: 'both' }); } },
+    { id: 's5', img: 'st-loadline', titleHe: 'קו העבודה ומשפחת האופיינים', shortHe: 'קו העבודה', formula: 'A = VCC / RC', meeting: 27, thumb: function (v) { return v.graph({ vMax: 12, iMax: 6, beta: 100, curves: [0.01, 0.02, 0.03, 0.04], line: { V: 10, I: 5 }, Q: { V: 4, I: 3, label: ' ' }, labels: false, noX: true, noY: true }); } },
+    { id: 's6', img: 'st-overflow', titleHe: 'מה מזיז את הנקודה, ומתי רוויה', shortHe: 'הזזת Q ורוויה', formula: 'β·IB > ICmax ?', meeting: 27, thumb: function (v) { return v.inside('sat'); } },
+    { id: 's7', img: 'st-switch', titleHe: 'הטרנזיסטור כמתג', shortHe: 'מתג ונורית', formula: 'RB(max)', meeting: 28, thumb: function (v) { return v.circuit({ vi: true, led: true, lit: 1, vo: true }); } },
+    { id: 's8', img: 'st-toolbox', titleHe: 'התוספות של הבגרות', shortHe: 'תוספות הבגרות', formula: 'VD · RE · R2', meeting: 29, thumb: function (v) { return v.circuit({ re: true, r2: true }); } }
   ];
 
   const FORMULA_SHEET = [

@@ -162,11 +162,36 @@
       workshop: function () { return V.fromCfg({ VCC_V: 9, VLED_V: 2, RC_ohm: 680, Vi_V: 5, RB_ohm: 22e3, beta: 100 }, { vo: true, ask: ['IC'], live: true }); }
     };
     document.querySelectorAll('[data-viz]').forEach(function (el) { el.innerHTML = viz[el.dataset.viz](); });
+    homeArt();
     renderHomeRoute();
     renderGreeting();
     if (global.BjtTrack && typeof global.BjtTrack.onChange === 'function') {
       global.BjtTrack.onChange(renderGreeting);
     }
+  }
+
+  // The illustrations of the home screen. The drawings stay until an illustration has loaded, so a
+  // missing file changes nothing.
+  function homeArt() {
+    const load = global.BjtVisuals.loadArt;
+    load('cover', function (im) {
+      const old = document.querySelector('.u6-cover-art'), cover = old.parentNode, scrim = document.createElement('div');
+      im.className = 'u5-cover-art';
+      scrim.className = 'u5-cover-scrim';
+      cover.replaceChild(im, old);
+      cover.insertBefore(scrim, im.nextSibling);
+      cover.classList.remove('u6-cover');
+    });
+    const cards = { learn: 'st-tap', lab: 'lab-bench', workshop: 'ws-notebook' };
+    Object.keys(cards).forEach(function (k) {
+      load(cards[k], function (im) {
+        const box = document.querySelector('.u6-card-viz[data-viz="' + k + '"]'), card = box.parentNode, media = document.createElement('div');
+        media.className = 'u5-card-media';
+        media.appendChild(im);
+        box.remove();
+        card.insertBefore(media, card.firstChild);
+      });
+    });
   }
 
   // The eight learning stations as a route on the home screen.
@@ -184,6 +209,9 @@
     }).join('');
     track.querySelectorAll('.u5-stop').forEach(function (b) {
       b.addEventListener('click', function () { go('learn', { station: b.dataset.station }); });
+    });
+    track.querySelectorAll('.u5-stop-art').forEach(function (el, i) {
+      global.BjtVisuals.loadArt(list[i].img, function (im) { el.replaceChildren(im); });
     });
     host.hidden = false;
   }

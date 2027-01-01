@@ -113,7 +113,7 @@
     const s1ib = 0.03, s1b = 100, s1ic = s1b * s1ib, s1ie = s1ic + s1ib;
     const sy = (o) => ({ mode: 'compute', fig: 'symbol', sym: o });
     const s1 = {
-      id: 's1', short: 'חימום', title: 'חימום: הרגליים, הזרמים ושלושת המצבים', img: 'st-valve',
+      id: 's1', short: 'חימום', title: 'חימום: הרגליים, הזרמים ושלושת המצבים', img: 'st-tap',
       introHe: 'מזכירים לעצמנו מה עושה כל רגל, איך הזרמים קשורים, ואיך מזהים מצב לפי שני מתחים.',
       steps: [
         { id: 's1-tap', type: 'sim', task: 'tap', titleHe: 'פותחים את הברז',
@@ -159,7 +159,7 @@
     const v2 = { IB: 's2-ib', IC: 's2-ic', VCE: 's2-vce' };
     const open2 = (o) => Object.assign({ mode: 'open', cfg: c2, loop: 'both' }, o);
     const s2 = {
-      id: 's2', short: 'נקודת עבודה', title: 'נקודת העבודה וקו העבודה', img: 'st-lines',
+      id: 's2', short: 'נקודת עבודה', title: 'נקודת העבודה וקו העבודה', img: 'st-loadline',
       introHe: 'אותו מעגל פעמיים: קודם בחישוב, ואחר כך בגרף. בסוף מזיזים את הנגדים ורואים מה קורה לנקודה Q.'.replace('Q', T('Q')),
       steps: [
         { id: 's2-read', type: 'info', titleHe: 'קוראים את התרשים',
@@ -207,7 +207,7 @@
     const S3 = (o) => Object.assign({ mode: 'compute', cfg: c3, vals: { VCC: 's3-vcc', RC: 's3-rc', RB: 's3-rb', IB: 's3-qib', IC: 's3-qic' }, loop: 'both', given: ['VBE = 0.7V'],
       graph: { vMax: 12, iMax: 5.6, step: 0.02, line: true, A: 's3-a', B: 's3-vcc', Q: 's3-qic' } }, o);
     const s3 = {
-      id: 's3', short: 'בגרות 2021', title: 'בגרות 2021, שאלה 3: מהגרף אל המעגל', img: 'st-curve',
+      id: 's3', short: 'בגרות 2021', title: 'בגרות 2021, שאלה 3: מהגרף אל המעגל', img: 'st-loops',
       introHe: 'הגרף נתון והמעגל חסר. קוראים מהגרף, ומכל קריאה מחשבים רכיב אחד.',
       question: { sourceHe: 'בגרות 815381, קיץ 2021, שאלה 3, סעיפים א עד ג',
         textHe: P_(`באיור נתון מגבר טרנזיסטורי, ולידו אופייני הטרנזיסטור, קו העבודה ונקודת העבודה. נתון: ${L('hfe = β')}, ${L('VBE = 0.7V')}. היגבי הקבלים זניחים.`) + P_(`א. חשבו את ${L('β')}.<br>ב. מצאו את ${L('VCC')}, וחשבו את ${L('RC')}.<br>ג. חשבו את ${L('RB')}.`),
@@ -232,7 +232,7 @@
     const S4 = (o) => Object.assign({ mode: 'compute', cfg: c4, vo: true, vals: { RB: 's4-rb', IC: 's4-ic', IB: 's4-ib' }, loop: 'both', given: ['β = 100', 'VBE = 0.7V', 'VCE(sat) = 0.2V', 'VLED = 1.5V'], live: 's4-ic' }, o);
     const pulse4 = { Vi: 5, VCC: 5, T: 15 }, pic = (levels) => V.pulse({ Vi: 5, VCC: 5, T: 15, vo: true, only: 'vo', levels: levels, noValues: true });
     const s4 = {
-      id: 's4', short: 'בגרות 2024', title: 'בגרות 2024, שאלה 3: הטרנזיסטור כמתג', img: 'st-lamp',
+      id: 's4', short: 'בגרות 2024', title: 'בגרות 2024, שאלה 3: הטרנזיסטור כמתג', img: 'st-switch',
       introHe: 'שאלה שלמה על מתג שמדליק נורית: הזרם בנורית, נגד הבסיס המרבי, ודופק בכניסה.',
       question: { sourceHe: 'בגרות 815381, קיץ 2024, שאלה 3',
         textHe: P_(`באיור א מתג טרנזיסטורי. נתון: ${L('β = 100')}, ${L('VBE = 0.7V')}, ${L('VCE(SAT) = 0.2V')}, ${L('VLED = 1.5V')}.`) + P_(`א. הטרנזיסטור ברוויה. חשבו את הזרם בנורית.<br>ב. חשבו את ההתנגדות המרבית של ${L('RB')} שעבורה הטרנזיסטור עדיין ברוויה, כאשר ${L('Vi = 5V')}.<br>ג. לכניסה מספקים את הדופק שבאיור ב. סרטטו מתחתיו בהתאמה את ${L('Vo')}.`),
@@ -263,7 +263,7 @@
     const swOpt = (RB) => { const s = E.solve(Object.assign({}, cb, { RB_ohm: RB })); return opt(L(cR(RB)), s.state === 'sat' ? `נכון. הנגד קטן מ-${L(cR(wb.RBmax_ohm))}, ולכן זרם הבסיס גדול מהמזערי.` : `הנגד גדול מ-${L(cR(wb.RBmax_ohm))}. זרם הבסיס ${L(cI(s.IB_mA))} קטן מהמזערי, והטרנזיסטור לא ברוויה.`, s.state === 'sat'); };
     const order = [1, 0, 2];                                    // the right resistor is not always first
     const s5 = {
-      id: 's5', short: 'משימה אישית', title: 'משימה אישית: נקודת עבודה, רוויה ומתג', img: 'st-exam',
+      id: 's5', short: 'משימה אישית', title: 'משימה אישית: נקודת עבודה, רוויה ומתג', img: 'ws-notebook',
       introHe: 'אותם סוגי שאלות, עם נתונים משלכם. הרמזים כאן יקרים יותר, כי זו חזרה לבוחן.',
       question: { sourceHe: 'המשימה האישית', personal: true,
         textHe: P_(`<b>חלק א.</b> במעגל עם ${L('RB')} ו-${L('RC')}: ${L('VCC = ' + cV(A.VCC))}, ${L('RB = ' + cR(A.RB))}, ${L('RC = ' + cR(A.RC))}, ${L('β = ' + A.beta)}. מצאו את נקודת העבודה. אחר כך מחליפים את ${L('RB')} ל-${L(cR(A.RB2))}.`)
