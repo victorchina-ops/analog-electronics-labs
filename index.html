@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>מעבדות סימולציה ותרגול — אלקטרוניקה תקבילית (815381)</title>
+  <link rel="stylesheet" href="u6-transistor/visuals.css">
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap');
 
@@ -20,6 +21,7 @@
       --u3-color: #a78bfa;
       --u4-color: #34d399;
       --u5-color: #fbbf24;
+      --u6-color: #f472b6;
       --rose-color: #fb7185;
       --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
       --font-sans: 'Heebo', 'Segoe UI', Arial, sans-serif;
@@ -39,6 +41,7 @@
       --u3-color: #7c3aed;
       --u4-color: #059669;
       --u5-color: #d97706;
+      --u6-color: #be185d;
       --rose-color: #e11d48;
       --shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
     }
@@ -227,6 +230,7 @@
     .unit-card.u3 { border-top: 4px solid var(--u3-color); }
     .unit-card.u4 { border-top: 4px solid var(--u4-color); }
     .unit-card.u5 { border-top: 4px solid var(--u5-color); }
+    .unit-card.u6 { border-top: 4px solid var(--u6-color); }
 
     .unit-head {
       display: flex;
@@ -249,6 +253,7 @@
     .unit-card.u3 .unit-tag { color: var(--u3-color); }
     .unit-card.u4 .unit-tag { color: var(--u4-color); }
     .unit-card.u5 .unit-tag { color: var(--u5-color); }
+    .unit-card.u6 .unit-tag { color: var(--u6-color); }
 
     .preview-box {
       background: var(--card-soft);
@@ -301,6 +306,7 @@
     .unit-card.u3 .launch-cta { background: var(--u3-color); }
     .unit-card.u4 .launch-cta { background: var(--u4-color); }
     .unit-card.u5 .launch-cta { background: var(--u5-color); }
+    .unit-card.u6 .launch-cta { background: var(--u6-color); }
 
     .footer-note {
       margin-top: 1.5rem;
@@ -447,6 +453,28 @@
           </ul>
         </div>
         <span class="launch-cta">פתיחת סימולציית U5 (הדיודה ו-LED) ←</span>
+      </a>
+
+      <!-- Unit U6 -->
+      <a class="unit-card u6" href="./u6-transistor/">
+        <div>
+          <div class="unit-head">
+            <span class="unit-tag" dir="ltr">UNIT U6 · BJT · DC</span>
+            <span style="font-size:0.84rem; color:var(--muted); font-weight:700;">לימוד + מעבדה + תרגול</span>
+          </div>
+          <div class="preview-box">
+            <svg class="vz" style="height:120px" viewBox="0 0 470 244" role="img" aria-label="circuit"><path class="hl" d="M292 34L292 114L292 127L270 144L270 164L292 181L292 220" style="stroke:var(--vz-c)"/><path class="hl" d="M292 34L292 44L128 44L128 154L262 154L268 166L292 181L292 220" style="stroke:var(--vz-b)"/><text x="292" y="22" text-anchor="middle" style="fill:var(--vz-ink)">VCC</text><circle cx="292" cy="32" r="5" style="fill:var(--vz-halo);stroke:var(--vz-ink);stroke-width:2.2"/><line class="w" x1="292" y1="37" x2="292" y2="44"/><path class="w" d="M292.0 44.0L292.0 56.0L300.0 59.8L284.0 67.5L300.0 75.2L284.0 82.8L300.0 90.5L284.0 98.2L292.0 102.0L292.0 114.0"/><text x="310" y="84" text-anchor="start" style="fill:var(--vz-ink)">RC</text><line class="w" x1="292" y1="44" x2="128" y2="44"/><circle cx="292" cy="44" r="4" style="fill:var(--vz-ink)"/><path class="w" d="M128.0 44.0L128.0 76.0L136.0 79.8L120.0 87.5L136.0 95.2L120.0 102.8L136.0 110.5L120.0 118.2L128.0 122.0L128.0 154.0"/><line class="w" x1="128" y1="154" x2="262" y2="154"/><text x="110" y="104" text-anchor="end" style="fill:var(--vz-ink)">RB</text><circle cx="279" cy="154" r="33" style="fill:none;stroke:var(--vz-ink);stroke-width:1.4;opacity:.45"/><line class="w" x1="262" y1="135" x2="262" y2="173" style="stroke:var(--vz-ink)" stroke-width="4"/><line class="w" x1="262" y1="147" x2="292" y2="127" style="stroke:var(--vz-ink)"/><line class="w" x1="292" y1="127" x2="292" y2="114" style="stroke:var(--vz-ink)"/><line x1="262" y1="161" x2="286.5" y2="177.3" style="stroke:var(--vz-ink);stroke-width:2.2"/><path d="M292 181L287.2 172.8L282.6 179.7Z" style="fill:var(--vz-ink)"/><line class="w" x1="292" y1="181" x2="292" y2="194" style="stroke:var(--vz-ink)"/><line class="w" x1="292" y1="194" x2="292" y2="220"/><line class="w" x1="279" y1="220" x2="305" y2="220"/><line class="w" x1="284" y1="226" x2="300" y2="226"/><line class="w" x1="289" y1="232" x2="295" y2="232"/></svg>
+          </div>
+          <h3>יחידה <bdi dir="ltr" class="ltr-term">U6</bdi> - הטרנזיסטור ב-<bdi dir="ltr" class="ltr-term">DC</bdi>, נקודת עבודה ומתג</h3>
+          <p>זרם קטן בבסיס שולט בזרם גדול בקולט: שני החוגים, קו העבודה, שלושת המצבים ומתג לנורית.</p>
+          <ul class="topic-list">
+            <li>הזרמים וההגבר (<bdi dir="ltr" class="ltr-inline">IC = β · IB</bdi>), וחוג הבסיס מול חוג הקולט</li>
+            <li>קיטעון, מצב פעיל ורוויה, ומבחן <bdi dir="ltr" class="ltr-inline">VCE</bdi></li>
+            <li>קו העבודה, הנקודות <bdi dir="ltr" class="ltr-inline">A, B</bdi> ונקודת העבודה <bdi dir="ltr" class="ltr-inline">Q</bdi></li>
+            <li>מתג לנורית (<bdi dir="ltr" class="ltr-inline">RB(max)</bdi>), ותוספות הבגרות: דיודה, נגד באמיטר ושני נגדים בבסיס</li>
+          </ul>
+        </div>
+        <span class="launch-cta">פתיחת סימולציית U6 (הטרנזיסטור ב-DC) ←</span>
       </a>
     </section>
 
