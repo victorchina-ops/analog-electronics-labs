@@ -2704,6 +2704,7 @@ input[type="range"] {
 .u6-card-viz { display: flex; gap: 0.3rem; align-items: center; justify-content: center; min-height: 190px; }
 .u6-card-viz .vz { max-height: 190px; width: auto; max-width: 100%; min-width: 0; flex: 0 1 auto; }
 .u5-stop-art { background: var(--card-soft); display: grid; place-items: center; }
+.u5-cover .mod-badge { direction: rtl; }
 /* an illustration sits on paper, also in the dark theme */
 .u5-stop-art:has(img), .lrn-thumb:has(img) { background: #fffdf8; }
 .u5-stop-art img, .lrn-thumb-img, .lrn-art-img { mix-blend-mode: multiply; }
